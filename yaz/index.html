@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yaz's 3-Day Split</title>
-<meta name="theme-color" content="#ffe4e2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2a1621" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2e6c9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a2017" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yaz's Split">
@@ -17,15 +17,16 @@
 <style>
 /* VOICE: encouraging coach's card — short, plain, confident.
    IDEA: a gym program card she carries between machines.
-   PICTURE: each move demonstrated by a looping figure; the working muscle glows coral.
-   COLOUR and TYPE: white / deep plum ink, blush bands, coral accent; Barlow Condensed + Barlow.
+   PICTURE: each move demonstrated by a looping figure; the working muscle glows green.
+   COLOUR and TYPE: white / deep brown ink, tan bands, green accent; Barlow Condensed + Barlow.
    LAYOUT: title, day tabs, then one column of exercise cards, animation first. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#170d14);--ink:light-dark(#2a1426,#f7e9ef);--mut:light-dark(#6e5a68,#b9a3b1);
---band:light-dark(#ffe4e2,#2a1621);--card:light-dark(#fff,#1f121b);--line:light-dark(#efdfe4,#3a2632);
---acc:#e5484d;--gold:#f0a020;--fig:light-dark(#2a1426,#f7e9ef);--far:light-dark(#b9a8b4,#6d5767);--rig:light-dark(#a8979f,#6b5862);--stage:light-dark(#fbf4f5,#241520)}
+--bg:light-dark(#fbf4e2,#17120d);--ink:light-dark(#3a2718,#f3ece2);--mut:light-dark(#6f5c4b,#bcab98);
+--band:light-dark(#f2e6c9,#2a2017);--card:light-dark(#fffaed,#201912);--line:light-dark(#e3d3ae,#3d3024);
+--acc:light-dark(#3f7a3a,#4f8f48);--gold:#c98a1b;--fig:light-dark(#3a2718,#f3ece2);--far:light-dark(#bcaa97,#6b5848);--rig:light-dark(#a8957f,#705c49);--stage:light-dark(#f6ecd4,#261d15)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 body.resting{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
@@ -90,6 +91,12 @@ details p,details li{color:var(--mut)}
 .wkline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-decoration:none;color:var(--ink);background:var(--band);border-radius:14px;padding:10px 14px;margin-bottom:18px;font-size:15px}
 .wkline b{font-weight:600}.wkline .ok{color:var(--acc);font-weight:600}.wkline .go{margin-left:auto;color:var(--acc);font-weight:600}
 .star{color:var(--gold)}
+.yn{color:var(--mut);margin:-6px 0 14px;font-size:15px}
+.sets .hold{padding:0 18px}
+.wnav input[type=date],.ff select,.ff input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.ff{display:flex;gap:8px;flex-wrap:wrap}.ff input{flex:1;min-width:12ch}
+.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--mut);cursor:pointer}
+.sets button:disabled{opacity:.35;cursor:default}
 /* rest timer */
 #rest{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
 #rest .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -138,7 +145,7 @@ details p,details li{color:var(--mut)}
 .unit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* dialog */
 #dlg{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
-#dlg::backdrop{background:rgba(23,13,20,.6)}
+#dlg::backdrop{background:rgba(23,18,13,.6)}
 .dl{display:flex;flex-direction:column;gap:14px;padding:20px}
 .dl h2{font-size:30px}.dm{color:var(--mut);margin:0}
 .fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
@@ -160,11 +167,11 @@ body.resting #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .pad,.padc{fill:var(--rig)}
 .limb,.torso{stroke:var(--fig);stroke-linecap:round;fill:none}.limb{stroke-width:8}.torso{stroke-width:13}
 .torsoF{fill:var(--fig);stroke:var(--fig);stroke-width:6;stroke-linejoin:round}
-.far .limb,.far .foot{stroke:var(--far)}.far .hl{stroke:#f0a2a4}
+.far .limb,.far .foot{stroke:var(--far)}.far .hl{stroke:#a9c9a0}
 .foot{stroke:var(--fig);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}.head{fill:var(--fig)}
 .hl{stroke:var(--acc)}.torsoF.hl{fill:var(--acc);stroke:var(--acc)}.hlc{fill:var(--acc);opacity:.55}
-.eq{fill:light-dark(#5b4a55,#c9b7c2)}.eqh{fill:var(--stage)}.eqbar{stroke:light-dark(#5b4a55,#c9b7c2);stroke-width:3}.eqp{stroke:light-dark(#5b4a55,#c9b7c2);stroke-width:6;stroke-linecap:round}
-.cable{stroke:var(--rig);stroke-width:1.5}.pulley{fill:var(--rig)}.band{stroke:#2a9d8f;stroke-width:3;fill:none}
+.eq{fill:light-dark(#5b4636,#cdbba6)}.eqh{fill:var(--stage)}.eqbar{stroke:light-dark(#5b4636,#cdbba6);stroke-width:3}.eqp{stroke:light-dark(#5b4636,#cdbba6);stroke-width:6;stroke-linecap:round}
+.cable{stroke:var(--rig);stroke-width:1.5}.pulley{fill:var(--rig)}.band{stroke:#8a5a2b;stroke-width:3;fill:none}
 @media(max-width:600px){.rules{grid-template-columns:1fr}.tabs a{font-size:16px}.tiles .tile b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -176,7 +183,7 @@ body.resting #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 </div></header>
 <nav class="tabs" aria-label="Days"><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
-  <div class="legend" id="legend"><span class="dot"></span>Coral = the muscle that should be doing the work</div>
+  <div class="legend" id="legend"><span class="dot"></span>Green = the muscle that should be doing the work</div>
   <section id="day"></section>
   <div id="extras">
   <h2 class="rh">Every session</h2>
@@ -546,6 +553,28 @@ const EX = {
     B: { t: 79.5, c: -3, a: [180, 90], l: [260.5, 260.5], f: 172 },
     props: [{ k: 'rect', x: 40, y: 196, w: 220, h: 4, r: 2 }],
   },
+  // ---------- Yoga cool-down poses. tempo: [hold start, ease in, hold stretch, ease out] ----------
+  childPose: { view: 'side', anchor: { j: 'nKnee', at: [170, 194] }, hl: ['torso'], tempo: [1, 3, 5, 3],
+    A: { t: 76, a: [160, 130], l: [150, 270], f: 270 }, B: { t: 96, h: 8, a: [100, 90], l: [118, 270], f: 270 }, props: [] },
+  catCow: { view: 'side', anchor: { j: 'nKnee', at: [120, 194] }, hl: ['torso'], tempo: [1.2, 2.5, 1.2, 2.5],
+    A: { t: 71, c: 32, h: 40, a: [180, 180], l: [180, 270], f: 270 }, B: { t: 71, c: -24, h: -30, a: [180, 180], l: [180, 270], f: 270 }, props: [] },
+  downDog: { view: 'side', anchor: { j: 'nAnkle', at: [90, 194] }, hl: ['torso', 'th', 'sh'], tempo: [1, 2.5, 5, 2.5],
+    A: { t: 120, a: [122, 122], l: [205, 245], f: 90 }, B: { t: 122, a: [122, 122], l: [225, 225], f: 90 }, props: [] },
+  chestOpener: { view: 'side', anchor: { j: 'nAnkle', at: [150, 194] }, hl: ['torso', 'ua'], tempo: [1, 2.5, 5, 2.5],
+    A: { t: 0, h: 0, a: [180, 180], l: [180, 180] }, B: { t: -8, h: -18, a: [228, 224], l: [180, 180] }, props: [] },
+  triceps: { view: 'side', anchor: { j: 'nAnkle', at: [150, 194] }, hl: ['n.ua'], tempo: [1, 2.5, 5, 2.5],
+    A: { t: 0, h: 8, a: [12, 8], a2: [180, 180], l: [180, 180] }, B: { t: 0, h: 14, a: [-8, 205], a2: [30, -55], l: [180, 180] }, props: [] },
+  puppy: { view: 'side', anchor: { j: 'nKnee', at: [110, 194] }, hl: ['torso', 'ua'], tempo: [1, 3, 5, 3],
+    A: { t: 74, a: [170, 150], l: [180, 270], f: 270 }, B: { t: 124, h: -15, a: [100, 90], l: [180, 270], f: 270 }, props: [] },
+  cobra: { view: 'side', anchor: { j: 'hip', at: [130, 190] }, hl: ['torso'], tempo: [1, 2.5, 4, 2.5],
+    A: { t: 85, a: [180, 90], l: [270, 270], f: 270, ik: { n: { to: [190, 194] }, f: { to: [190, 194] } } },
+    B: { t: 48, h: -12, a: [180, 90], l: [270, 270], f: 270, ik: { n: { to: [190, 194] }, f: { to: [190, 194] } } }, props: [] },
+  lowLunge: { view: 'side', anchor: { j: 'nAnkle', at: [200, 194] }, hl: ['f.th', 'glute'], tempo: [1, 2.5, 5, 2.5],
+    A: { t: 0, a: [180, 180], l: [92, 185], l2: [183, 270], f2: 270 }, B: { t: -6, a: [14, 4], l: [98, 200], l2: [197, 270], f2: 270 }, props: [] },
+  forwardFold: { view: 'side', anchor: { j: 'hip', at: [110, 191] }, hl: ['th', 'torso'], tempo: [1, 3, 5, 3],
+    A: { t: 2, a: [165, 120], l: [90, 90], f: 0 }, B: { t: 63, c: 12, a: [115, 100], l: [90, 90], f: 0 }, props: [] },
+  figureFour: { view: 'side', anchor: { j: 'hip', at: [170, 188] }, hl: ['glute'], tempo: [1, 2.5, 5, 2.5],
+    A: { t: 270, a: [95, 90], l: [-10, 100], l2: [45, 150] }, B: { t: 270, a: [60, 100], l: [-50, 90], l2: [-10, 100] }, props: [] },
 };
 
 const DAYS = [
@@ -613,12 +642,31 @@ const DAYS = [
    ch:'Was 2 × 60 s. Shorter, cleaner holds. Add 5 seconds each week.'}
  ]}
 ];
+// Cool-down yoga, shown after the lifts on each day. Not counted as sets or logged.
+const YOGA = {
+  pull: [
+    { a: 'childPose', n: "Child's Pose", sec: 45, ph: ['Sit back to your heels', 'Come up slowly', 'Breathe into your back'], c: ['Knees wide or together, whatever is comfortable.', 'Walk your hands forward and let your chest sink.'] },
+    { a: 'catCow', n: 'Cat–Cow', sec: 45, ph: ['Round your back', 'Drop belly, look up', 'Drop belly, look up'], c: ['Hands under shoulders, knees under hips.', 'Move with your breath: exhale to round, inhale to arch.'] },
+    { a: 'downDog', n: 'Downward Dog', sec: 30, ph: ['Lift hips high', 'Bend the knees', 'Press the floor away'], c: ['Knees can stay soft.', 'Long back matters more than heels on the floor.'] },
+  ],
+  push: [
+    { a: 'chestOpener', n: 'Standing Chest Opener', sec: 30, ph: ['Clasp hands behind you', 'Release', 'Lift chest, breathe'], c: ['Hold a towel if your hands don\'t meet.', 'Roll shoulders back and down. No arching hard through the low back.'] },
+    { a: 'puppy', n: 'Puppy Pose', sec: 45, ph: ['Walk hands forward', 'Come up slowly', 'Melt your chest down'], c: ['Hips stay over your knees.', 'Rest your forehead on the floor or a folded towel.'] },
+    { a: 'triceps', n: 'Overhead Triceps Stretch', sec: 30, side: true, ph: ['Reach down your back', 'Arm back up', 'Gentle press on the elbow'], c: ['Other hand holds the elbow. Don\'t yank it.', 'Keep ribs down and head tall.'] },
+  ],
+  legs: [
+    { a: 'lowLunge', n: 'Low Lunge', sec: 30, side: true, ph: ['Sink hips forward', 'Ease back', 'Tuck and breathe'], c: ['Pad your back knee.', 'Squeeze the back-leg glute to feel the front of the hip open. Arms can stay down.'] },
+    { a: 'forwardFold', n: 'Seated Forward Fold', sec: 45, ph: ['Hinge forward', 'Roll up slowly', 'Soften and breathe'], c: ['Bend your knees as much as you need.', 'Reach toward shins or feet, wherever you get to.'] },
+    { a: 'figureFour', n: 'Reclined Figure Four', sec: 30, side: true, ph: ['Draw legs toward you', 'Lower gently', 'Relax the hip'], c: ['Cross one ankle over the other knee.', 'Hold behind the bottom thigh and keep your head on the floor.'] },
+    { a: 'cobra', n: 'Cobra', sec: 30, ph: ['Lift your chest', 'Lower down', 'Long and easy'], c: ['Hips stay on the floor, elbows can stay bent.', 'Stop before your lower back pinches.'] },
+  ],
+};
 const ROT = DAYS.map(d => d.id);
 const exOf = a => DAYS.flatMap(d => d.ex).find(e => e.a === a);
 
 // ---------- State (this phone only; back it up from the Log tab) ----------
 const KEY = 'yaz-app-v1';
-const fresh = () => ({ c: {}, w: {}, r: {}, h: [], t: {}, u: 'lb', bk: null });
+const fresh = () => ({ c: {}, w: {}, r: {}, h: [], t: {}, u: 'lb', bk: null, food: [], water: {} });
 let st = fresh();
 try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.h)) st = Object.assign(fresh(), d); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -665,8 +713,8 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 
 function drawTabs() {
   const n = stars().length;
-  tabs.innerHTML = DAYS.map(x => `<a href="#${x.id}" aria-current="${x.id === view}">${x.name}<small>${x.tab}</small></a>`).join('')
-    + `<a href="#log" aria-current="${view === 'log'}">Log<small>${n ? `<span class="star">★</span> ${n}` : 'This week'}</small></a>`;
+  tabs.innerHTML = `<a href="#log" aria-current="${view === 'log'}">Log<small>${n ? `<span class="star">★</span> ${n}` : 'Home'}</small></a>`
+    + DAYS.map(x => `<a href="#${x.id}" aria-current="${x.id === view}">${x.name}<small>${x.tab}</small></a>`).join('');
 }
 
 // ---------- Progress chart: one line, best weight (or reps) per session ----------
@@ -713,9 +761,15 @@ function show(id) {
        <label for="r-${e.a}">${timed(e) ? 'Seconds' : 'Reps'} <input id="r-${e.a}" data-r="${e.a}" inputmode="numeric" placeholder="${timed(e) ? '30' : planReps(e)}" autocomplete="off" value="${esc(st.r[e.a] || '')}"></label></div>
      <div class="sets">${sets}</div>${progress(e)}</div></article>`;
    }).join('')
+   + `<h2 class="rh">Cool-down yoga</h2><p class="yn">About ${d.id === 'legs' ? 5 : 3}–${d.id === 'legs' ? 6 : 4} minutes. Ease in, breathe slowly, and never push into pain.</p>`
+   + YOGA[d.id].map(y => `<article class="ex"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
+     <div class="info"><div class="row"><h3>${esc(y.n)}</h3><div class="rx">${y.sec} s${y.side ? '<span>each side</span>' : ''}</div></div>
+     <ul>${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+     <div class="sets"><button type="button" class="hold" data-sec="${y.sec}" data-n="${esc(y.n)}">Start ${y.sec} s hold</button></div></div></article>`).join('')
    + `<div class="end"><button type="button" class="btn go" id="fin">Finish and log ${esc(d.name.toLowerCase())} day</button></div>`;
   if (io) io.disconnect();
-  cards = [...dayEl.querySelectorAll('.stage')].map((el, i) => ({ el, svg: el.querySelector('svg'), lab: el.querySelector('.phase'), pz: el.querySelector('.paused'), ex: EX[d.ex[i].a], ph: d.ex[i].ph, t: 0, play: !reduce, vis: true }));
+  const list = [...d.ex, ...YOGA[d.id]];
+  cards = [...dayEl.querySelectorAll('.stage')].map((el, i) => ({ el, svg: el.querySelector('svg'), lab: el.querySelector('.phase'), pz: el.querySelector('.paused'), ex: EX[list[i].a], ph: list[i].ph, t: 0, play: !reduce, vis: true }));
   cards.forEach(c => { draw(c); c.pz.textContent = c.play ? '' : 'Tap to play'; io && io.observe(c.el); });
   cards.forEach(c => {
     const toggle = () => { c.play = !c.play; c.pz.textContent = c.play ? '' : 'Paused · tap to play'; };
@@ -723,7 +777,8 @@ function show(id) {
   });
   $('reset').onclick = () => { if (!totals(d.id)[0] || confirmBox('Clear all ticked sets for today?')) { st.c[d.id] = {}; delete st.t[d.id]; save(); stopRest(); show(d.id); } };
   $('fin').onclick = () => { if (!totals(d.id)[0]) { toast('Tick at least one set before finishing'); return; } openLog({ mode: 'finish', s: d.id }); };
-  dayEl.querySelectorAll('.sets button').forEach(b => b.onclick = () => tick(d, b));
+  dayEl.querySelectorAll('.sets button[data-a]').forEach(b => b.onclick = () => tick(d, b));
+  dayEl.querySelectorAll('.hold').forEach(b => b.onclick = () => rest(+b.dataset.sec, b.dataset.n, 'Stretch done'));
 }
 const confirmBox = msg => { try { return confirm(msg); } catch (e) { return true; } };
 
@@ -765,7 +820,9 @@ function wake(on) {
   if (!on && lock) { lock.release().catch(() => {}); lock = null; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view !== 'log') wake(true); });
-function rest(sec, label) {
+let doneMsg = '';
+function rest(sec, label, msg) {
+  doneMsg = msg || '';
   try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch (e) {}
   try { ac = ac || new AudioContext(); ac.resume(); } catch (e) {}
   clearInterval(tk); dur = sec; end = Date.now() + sec * 1000; $('rlab').textContent = label;
@@ -777,7 +834,7 @@ function run() {
   $('clock').textContent = fmt(Math.ceil(ms / 1000)); $('rfill').style.width = (ms / (dur * 1000) * 100) + '%';
   if (!ms) {
     const late = Date.now() - end; clearInterval(tk); tk = null; beep(); try { navigator.vibrate?.([250, 120, 250]); } catch (e) {}
-    $('rlab').textContent = late > 4000 ? `Rest ended ${fmt(Math.round(late / 1000))} ago. Next set` : 'Rest done. Next set';
+    $('rlab').textContent = doneMsg ? doneMsg : late > 4000 ? `Rest ended ${fmt(Math.round(late / 1000))} ago. Next set` : 'Rest done. Next set';
     const r = $('rest'); r.classList.remove('ding'); void r.offsetWidth; r.classList.add('ding');
     setTimeout(() => { if (!tk) stopRest(); }, 6000);
   }
@@ -785,6 +842,34 @@ function run() {
 function stopRest() { clearInterval(tk); tk = null; $('rest').hidden = true; document.body.classList.remove('resting'); }
 $('r30').onclick = () => { if (tk) { end += 30000; dur += 30; } else rest(30, 'Rest'); };
 $('rskip').onclick = stopRest;
+
+// ---------- Food and water (water is stored in ml) ----------
+let fd = null, draft = '', meal = null; // fd = day being logged, null means today
+const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+const ML = 29.5735;
+const water = ml => st.u === 'kg' ? `${Math.round(ml)} ml` : `${Math.round(ml / ML)} oz`;
+const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h >= 17 && h < 21 ? 'Dinner' : 'Snack'; };
+const foodOn = d => st.food.filter(f => f.d === d).sort((a, b) => MEALS.indexOf(a.m) - MEALS.indexOf(b.m));
+function fuel() {
+  const d = fd || today(), w = st.water[d] || 0, list = foodOn(d), m = meal || mealNow();
+  const adds = st.u === 'kg' ? [['+250 ml', 250], ['+500 ml', 500]] : [['+8 oz', 8 * ML], ['+16 oz', 16 * ML]];
+  return `<div class="wnav"><h2>Food and water</h2><input type="date" id="fdate" aria-label="Day to log" value="${d}" max="${today()}"></div>
+  <div class="day"><div class="dh"><b>Water</b><small></small><b>${water(w)}</b></div>
+    <div class="sets">${adds.map(x => `<button type="button" data-ml="${x[1]}">${x[0]}</button>`).join('')}<button type="button" data-ml="${-adds[0][1]}"${w ? '' : ' disabled'} aria-label="Remove ${adds[0][0].slice(1)}">−${adds[0][0].slice(1)}</button></div></div>
+  <div class="day"><div class="dh"><b>Food</b><small></small></div>
+    ${list.length ? `<ul class="hist">${list.map(f => `<li><span><b>${esc(f.m)}</b> · ${esc(f.t)}</span><button type="button" class="x" data-fx="${f.id}" aria-label="Remove ${esc(f.t)}">✕</button></li>`).join('')}</ul>` : '<p class="rd">Nothing logged yet</p>'}
+    <form class="ff" id="ff"><select id="fm" aria-label="Meal">${MEALS.map(x => `<option${x === m ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="ft" aria-label="What did you eat?" placeholder="What did you eat?" autocomplete="off" value="${esc(draft)}"><button class="btn go">Add</button></form></div>`;
+}
+function wireFuel() {
+  const d = () => fd || today();
+  $('fdate').onchange = ev => { const v = ev.target.value; fd = v && v < today() ? v : null; showLog(); };
+  dayEl.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => { st.water[d()] = Math.max(0, (st.water[d()] || 0) + +b.dataset.ml); if (st.water[d()] < 1) delete st.water[d()]; save(); keep(); showLog(); });
+  dayEl.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { if (!confirmBox('Remove this food entry?')) return; st.food = st.food.filter(f => f.id !== b.dataset.fx); save(); showLog(); });
+  $('ft').oninput = ev => { draft = ev.target.value; };
+  $('fm').onchange = ev => { meal = ev.target.value; };
+  $('ff').onsubmit = ev => { ev.preventDefault(); const t = $('ft').value.trim(); if (!t) return; st.food.push({ id: uid(), d: d(), m: $('fm').value, t }); draft = ''; meal = null; save(); keep(); showLog(); };
+}
+const fuelLine = d => { const n = foodOn(d).length, w = st.water[d]; return n || w ? `<p class="rd">${[w ? `Water ${water(w)}` : '', n ? `${n} food entr${n === 1 ? 'y' : 'ies'}` : ''].filter(Boolean).join(' · ')}</p>` : ''; };
 
 // ---------- Log ----------
 function showLog() {
@@ -794,16 +879,17 @@ function showLog() {
   const entry = x => { const meta = [x.total ? `${x.done} of ${x.total} sets` : '', x.min ? `${x.min} min` : '', x.rpe != null ? `Effort ${x.rpe}/10` : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="ent" data-ed="${x.id}"><i class="dt"></i><span><b>${esc(nameOf(x))}</b>${meta ? `<small>${meta}</small>` : ''}${x.note ? `<small class="nt">${esc(x.note)}</small>` : ''}</span><span class="ed">Edit</span></button>`
       + (x.ex && x.ex.length ? `<details><summary>${x.ex.length} exercise${x.ex.length === 1 ? '' : 's'}</summary><ul>${x.ex.map(e => `<li>${esc((exOf(e.a) || { n: e.a }).n)}: ${esc(sumTxt(e, e.a))}</li>`).join('')}</ul></details>` : ''); };
-  dayEl.innerHTML = `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
+  dayEl.innerHTML = fuel() + `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
     <div class="goal${l.length ? '' : ' won'}"><span class="big" aria-hidden="true">${l.length ? '☆' : '★'}</span><span><b>${l.length ? (wk === 0 ? `${l.map(dayName).join(', ')} left for this week's star` : 'No star this week') : 'Week complete. Star earned!'}</b><small>${all} star${all === 1 ? '' : 's'} so far${sk > 1 ? ` · ${sk} weeks in a row` : ''} · do all three days between Sunday and Saturday</small></span></div>
     <div class="tiles"><div class="tile"><b>${es.length}</b><small>Workouts</small></div><div class="tile"><b>${sets}</b><small>Sets done</small></div><div class="tile"><b>${min}</b><small>Minutes</small></div></div>
     ${days.map(d => { const de = es.filter(x => x.d === d), fut = d > td;
       return `<div class="day${d === td ? ' today' : ''}"><div class="dh"><b>${esc(parse(d).toLocaleDateString(undefined, { weekday: 'long' }))}</b><small>${esc(short(d))}${d === td ? '<span class="tag">Today</span>' : ''}</small>${fut ? '' : `<button type="button" class="add" data-add="${d}" aria-label="Log a workout on ${esc(day(d))}">+ Log</button>`}</div>
-        ${de.length ? de.map(entry).join('') : `<p class="rd">${fut ? 'Coming up' : 'Rest day'}</p>`}</div>`; }).join('')}
+        ${de.length ? de.map(entry).join('') : `<p class="rd">${fut ? 'Coming up' : 'Rest day'}</p>`}${fuelLine(d)}</div>`; }).join('')}
     <h2 class="rh">Settings and backup</h2>
     <div class="setr"><span>Weight units</span><span class="unit" role="group" aria-label="Weight units">${['lb', 'kg'].map(u => `<button type="button" data-unit="${u}" aria-pressed="${st.u === u}">${u}</button>`).join('')}</span></div>
     <div class="setr"><button class="btn go" type="button" id="bk">Back up</button><button class="btn" type="button" id="rs">Restore</button><button class="btn" type="button" id="csv">Export CSV</button><input type="file" id="rsf" accept="application/json,.json" hidden>
       <p>${st.bk ? `Last backup ${esc(day(st.bk))}.` : 'No backup yet.'} ${st.h.length >= 5 && (!st.bk || st.bk < daysAgo(14)) ? '<b>Time for a backup.</b> ' : ''}Your log lives on this phone only. Back up once a month and save the file to iCloud Drive or Files; Restore brings it back on any phone.</p></div>`;
+  wireFuel();
   dayEl.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const v = +b.dataset.wk; wk = v === 0 ? 0 : Math.min(0, wk + v); showLog(); });
   dayEl.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openLog({ mode: 'add', d: b.dataset.add }));
   dayEl.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => openLog({ mode: 'edit', id: b.dataset.ed }));
@@ -893,13 +979,13 @@ document.addEventListener('keydown', ev => { const g = ev.target.closest && ev.t
 
 function route() {
   const h = location.hash.slice(1);
-  view = h === 'log' ? 'log' : DAYS.some(d => d.id === h) ? h : (DAYS.find(d => totals(d.id)[0]) || {}).id || left(weekDays(0))[0] || 'pull';
+  view = DAYS.some(d => d.id === h) ? h : 'log';
   drawTabs();
   $('legend').hidden = $('extras').hidden = view === 'log';
   if (view === 'log') { cards = []; showLog(); wake(false); } else { show(view); wake(true); }
 }
 // Lets the updater wait until she's not mid-workout or filling in the log form.
-window.yazBusy = () => (view !== 'log' && DAYS.some(d => totals(d.id)[0])) || $('dlg').open;
+window.yazBusy = () => (view !== 'log' && DAYS.some(d => totals(d.id)[0])) || $('dlg').open || !!draft;
 addEventListener('hashchange', () => { route(); scrollTo({ top: 0 }); });
 route();
 }
