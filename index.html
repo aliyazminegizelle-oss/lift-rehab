@@ -1212,12 +1212,31 @@ document.addEventListener("input", ev => {
 addEventListener("hashchange", route);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => paintThumbs($("body")), 200); });
 
+// Lets the updater wait until you're not mid-workout or filling in the log form.
+window.liftBusy = () => view.name === "session" || $("dlg").open;
 function boot(d) { if (d && d.c) { st = Object.assign(st, d); fixState(); } route(); }
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
 }
 
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>
+// Auto-update: check for a new version on open and whenever the app comes back to the screen.
+// A new version takes over straight away; the page reloads once, but not mid-workout.
+if ("serviceWorker" in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  let pending = false, done = false;
+  const apply = () => { if (done) return; if (window.liftBusy && window.liftBusy()) { pending = true; return; } done = true; location.reload(); };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) apply(); });
+  addEventListener("hashchange", () => { if (pending) setTimeout(apply, 0); });
+  addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
