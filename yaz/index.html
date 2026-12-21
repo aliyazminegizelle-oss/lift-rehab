@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yaz's 3-Day Split</title>
-<meta name="theme-color" content="#f7f5f0">
+<meta name="theme-color" content="#f8edd6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yaz's Split">
@@ -20,8 +20,9 @@
    COLOUR and TYPE: white / deep brown ink, tan bands, green accent; Barlow Condensed + Barlow.
    LAYOUT: title, day tabs, then one column of exercise cards, animation first. */
 :root{color-scheme:light;
---bg:#f7f5f0;--ink:#141414;--mut:#5f5d58;--band:#f7f5f0;--card:#fff;--line:#e6e3dc;
---acc:#ff6a3d;--gold:#f0a800;--fig:#141414;--far:#b5b2aa;--rig:#9c998f;--stage:#eeece6}
+--bg:#f8edd6;--ink:#33201f;--mut:#6b544c;--band:#f8edd6;--card:#fff8e8;--line:#d3b6d3;
+--acc:#ef6f3c;--gold:#c98a12;--fig:#33201f;--far:#bcab9c;--rig:#a8968a;--stage:#f4e6c8;
+--tea:#aacc96;--forest:#25533f;--peach:#f4beae;--berry:#52a5ce;--gum:#ff7bac;--earth:#876029;--grape:#6d1f42;--lilac:#d3b6d3;--butter:#efce7b;--iced:#b8cee8;--orange:#ef6f3c;--olive:#afab23}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
@@ -190,17 +191,42 @@ h1{font-size:clamp(64px,19vw,110px);line-height:.92}
 .mob .stage{background:#e4dcff}.mob:nth-of-type(3n+1) .stage{background:#d5f0df}.mob:nth-of-type(3n) .stage{background:#ffedaa}
 .btn.go,.sets .hold{background:var(--ink);border-color:var(--ink);color:#fff}
 .day,.goal,.tile{background:#fff;border-color:var(--line)}
+/* palette outlines */
+h1{color:var(--grape)}h2,.rh{color:var(--forest)}
+.or{background:var(--orange)}.lv{background:var(--lilac)}.ye{background:var(--butter)}.mi{background:var(--tea)}.bl{background:var(--berry);color:#33201f}.gy{background:var(--iced)}.pk{background:var(--gum)}
+.bt{border:3px solid var(--forest)}.or,.bl{border-color:var(--grape)}.ye,.gy{border-color:var(--earth)}.pk{border-color:var(--grape)}
+.tabs a{background:var(--card);border:2.5px solid var(--orange)}.tabs a:nth-child(2){border-color:var(--berry)}.tabs a:nth-child(3){border-color:var(--gum)}.tabs a:nth-child(4){border-color:var(--olive)}
+.tabs a[aria-current=true]{background:var(--forest);border-color:var(--forest)}
+.ex,.day,.goal,.tile,.wkline,details:not(.prog){border:3px solid var(--c,var(--berry));background:var(--card)}
+.ex:nth-of-type(6n+1),.day:nth-of-type(6n+1){--c:var(--gum)}.ex:nth-of-type(6n+2),.day:nth-of-type(6n+2){--c:var(--forest)}.ex:nth-of-type(6n+3),.day:nth-of-type(6n+3){--c:var(--orange)}
+.ex:nth-of-type(6n+4),.day:nth-of-type(6n+4){--c:var(--berry)}.ex:nth-of-type(6n+5),.day:nth-of-type(6n+5){--c:var(--olive)}.ex:nth-of-type(6n),.day:nth-of-type(6n){--c:var(--grape)}
+.tile:nth-child(1){--c:var(--gum)}.tile:nth-child(2){--c:var(--olive)}.tile:nth-child(3){--c:var(--orange)}
+details:not(.prog){border-radius:18px;padding:12px 16px;margin-bottom:10px}
+.day details{border:0;background:none;padding:0 0 0 32px;margin:0}
+.wkline{--c:var(--grape)}.day.today{box-shadow:0 0 0 3px var(--butter)}
+.ex.done{outline:4px solid var(--forest)}
+.inp input,.ff input,.ff select,.wnav input[type=date],.sets button,.ib,.btn,.ghost,.add{border:2px solid var(--lilac);background:var(--card)}
+.sets button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#33201f}
+.btn.go,.sets .hold{background:var(--forest);border-color:var(--forest);color:#fff}
+.mob .stage{background:#e9d8e4}.mob:nth-of-type(3n+1) .stage{background:#dbe7c6}.mob:nth-of-type(3n) .stage{background:#f6e0a6}
+/* little movers: decoration */
+.movers{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin:6px 0 16px;pointer-events:none}
+.deco{height:82px;flex:1;--acc:var(--fig)}
+.deco .limb{stroke-width:17}.deco .torso{stroke-width:25}.deco .foot{stroke-width:13}.deco .head{stroke:var(--fig);stroke-width:12}.deco .hlc{display:none}.deco .far .hl,.deco .far .limb,.deco .far .foot{stroke:var(--fig)}
+h1{position:relative}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <h1>Yaz's 3-Day Split</h1>
   <p class="sub">Flow first, then lift. Tap any animation to pause it.</p>
+  <div class="movers" data-m="downDog,lowLunge,chestOpener,birdDog" aria-hidden="true"></div>
 </div></header>
 <nav class="tabs" aria-label="Days"><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
   <div class="legend" id="legend"><span class="dot"></span>Orange = the muscle that should be doing the work</div>
   <section id="day"></section>
+  <div class="movers" data-m="deepSquat,cobra,legSwing" aria-hidden="true"></div>
   <div id="extras">
   <h2 class="rh">Every session</h2>
   <div class="rules">
@@ -220,6 +246,7 @@ h1{font-size:clamp(64px,19vw,110px);line-height:.92}
     <li>Pick weights by feel, not by what anyone else lifts. The rep range is the guide.</li></ul>
   </details>
   </div>
+<div class="movers" data-m="forwardFold,triceps,gluteBridge,catCow" aria-hidden="true"></div>
 </div></main>
 <div id="rest" role="timer" hidden><div class="wrap"><span id="clock">0:00</span><span id="rlab">Rest</span><button type="button" id="r30">+30 s</button><button type="button" id="rskip">Skip</button><div id="rbar"><i id="rfill"></i></div></div></div>
 <div id="toast" role="status"></div>
@@ -1016,12 +1043,27 @@ const pv = g => { const p = g.closest('.prog').querySelector('.pv'); if (p) p.te
 document.addEventListener('click', ev => { const g = ev.target.closest && ev.target.closest('.pt'); if (g) pv(g); });
 document.addEventListener('keydown', ev => { const g = ev.target.closest && ev.target.closest('.pt'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pv(g); } });
 
+// Little movers: the app's own pose figures, in the palette, with a hair bun.
+function movers(root) {
+  const colors = ['--orange', '--berry', '--gum', '--olive', '--grape', '--forest'];
+  let n = 0;
+  root.querySelectorAll('.movers').forEach(box => {
+    box.innerHTML = box.dataset.m.split(',').map(k => {
+      const e = EX[k], tp = e.tempo;
+      const art = render({ ...e, noFloor: true, props: [] }, tp[0] + tp[1] + 0.05)
+        .replace(/<circle class="head" cx="([\d.-]+)" cy="([\d.-]+)" r="10"\/>/, (m, x, y) => `${m}<circle class="head" cx="${+x - 8}" cy="${+y - 8}" r="5"/>`);
+      return `<svg class="deco" viewBox="0 0 300 204" style="--fig:var(${colors[n++ % 6]})">${art}</svg>`;
+    }).join('');
+    box.querySelectorAll('svg').forEach(s => { const b = s.getBBox(); if (b.width) s.setAttribute('viewBox', `${b.x - 12} ${b.y - 12} ${b.width + 24} ${b.height + 24}`); });
+  });
+}
 function route() {
   const h = location.hash.slice(1);
   view = DAYS.some(d => d.id === h) ? h : 'log';
   drawTabs();
   $('legend').hidden = $('extras').hidden = view === 'log';
   if (view === 'log') { cards = []; showLog(); wake(false); } else { show(view); wake(true); }
+  movers(document);
 }
 // Lets the updater wait until she's not mid-workout or filling in the log form.
 window.yazBusy = () => (view !== 'log' && DAYS.some(d => totals(d.id)[0])) || $('dlg').open || !!draft;
