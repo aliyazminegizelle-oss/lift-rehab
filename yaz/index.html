@@ -217,6 +217,15 @@ h1{position:relative}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero .w{display:block;white-space:nowrap}
 .girl{width:44%;max-width:230px;height:auto;mix-blend-mode:multiply}
+.mnav{margin-top:28px}.mnav h2{text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--card);border:3px solid var(--gum);border-radius:18px;padding:8px;text-align:center}
+.cal b{font-size:13px;color:var(--mut)}
+.md{min-height:48px;padding:4px 0;border:0;border-radius:10px;background:var(--stage);display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer}
+.md:disabled{opacity:.4;cursor:default}.md.now{outline:2.5px solid var(--forest)}
+.md span{display:flex;gap:2px;min-height:8px}
+.md i,.key i{width:8px;height:8px;border-radius:50%;display:inline-block}
+i.f{background:var(--gum)}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:8px 0}.key span{display:flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
@@ -934,6 +943,37 @@ function wireFuel() {
 }
 const fuelLine = d => { const n = foodOn(d).length, w = st.water[d]; return n || w ? `<p class="rd">${[w ? `Water ${water(w)}` : '', n ? `${n} food entr${n === 1 ? 'y' : 'ies'}` : ''].filter(Boolean).join(' · ')}</p>` : ''; };
 
+// ---------- Month view ----------
+let mo = 0; // 0 = this month, -1 = last month
+const DOT = { pull: '--orange', push: '--grape', legs: '--olive', other: '--berry' };
+function month() {
+  const t = new Date(), first = new Date(t.getFullYear(), t.getMonth() + mo, 1), pre = iso(first).slice(0, 7);
+  const len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const es = st.h.filter(x => x.d.startsWith(pre));
+  const wat = Object.keys(st.water).filter(d => d.startsWith(pre)).length;
+  const fed = new Set(st.food.filter(f => f.d.startsWith(pre)).map(f => f.d)).size;
+  let cells = '<span></span>'.repeat(first.getDay());
+  for (let i = 1; i <= len; i++) {
+    const d = `${pre}-${String(i).padStart(2, '0')}`, de = es.filter(x => x.d === d), ex = !!(st.water[d] || foodOn(d).length);
+    const label = [day(d), ...de.map(nameOf), ex ? 'food or water logged' : ''].filter(Boolean).join(', ');
+    cells += `<button type="button" class="md${d === today() ? ' now' : ''}" data-md="${d}" aria-label="${esc(label)}"${d > today() ? ' disabled' : ''}>${i}<span>${de.map(x => `<i style="background:var(${DOT[x.s] || DOT.other})"></i>`).join('')}${ex ? '<i class="f"></i>' : ''}</span></button>`;
+  }
+  return `<div class="wnav mnav"><button type="button" class="ib" data-mo="-1" aria-label="Previous month">‹</button><h2>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><button type="button" class="ib" data-mo="1" aria-label="Next month"${mo >= 0 ? ' disabled' : ''}>›</button></div>
+    <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<b>${x}</b>`).join('')}${cells}</div>
+    <p class="key">${[['pull', 'Pull'], ['push', 'Push'], ['legs', 'Legs'], ['other', 'Other']].map(x => `<span><i style="background:var(${DOT[x[0]]})"></i>${x[1]}</span>`).join('')}<span><i class="f"></i>Food or water</span></p>
+    <p class="rd">${es.length} workout${es.length === 1 ? '' : 's'} · water logged ${wat} day${wat === 1 ? '' : 's'} · food logged ${fed} day${fed === 1 ? '' : 's'}</p>`;
+}
+function wireMonth() {
+  dayEl.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { mo = Math.min(0, mo + +b.dataset.mo); showLog(); });
+  // Tapping a date opens its week and its food and water log
+  dayEl.querySelectorAll('[data-md]').forEach(b => b.onclick = () => {
+    const d = b.dataset.md;
+    fd = d === today() ? null : d;
+    wk = Math.round((parse(sunOf(d)) - parse(weekDays(0)[0])) / 6048e5);
+    showLog(); $('fdate').scrollIntoView({ block: 'center' });
+  });
+}
+
 // ---------- Log ----------
 function showLog() {
   const days = weekDays(wk), td = today(), es = st.h.filter(x => days.includes(x.d)), l = left(days), all = stars().length, sk = streak();
@@ -952,11 +992,13 @@ function showLog() {
     ${days.map(d => { const de = es.filter(x => x.d === d), fut = d > td;
       return `<div class="day${d === td ? ' today' : ''}"><div class="dh"><b>${esc(parse(d).toLocaleDateString(undefined, { weekday: 'long' }))}</b><small>${esc(short(d))}${d === td ? '<span class="tag">Today</span>' : ''}</small>${fut ? '' : `<button type="button" class="add" data-add="${d}" aria-label="Log a workout on ${esc(day(d))}">+ Log</button>`}</div>
         ${de.length ? de.map(entry).join('') : `<p class="rd">${fut ? 'Coming up' : 'Rest day'}</p>`}${fuelLine(d)}</div>`; }).join('')}
+    ${month()}
     <h2 class="rh">Settings and backup</h2>
     <div class="setr"><span>Weight units</span><span class="unit" role="group" aria-label="Weight units">${['lb', 'kg'].map(u => `<button type="button" data-unit="${u}" aria-pressed="${st.u === u}">${u}</button>`).join('')}</span></div>
     <div class="setr"><button class="btn go" type="button" id="bk">Back up</button><button class="btn" type="button" id="rs">Restore</button><button class="btn" type="button" id="csv">Export CSV</button><input type="file" id="rsf" accept="application/json,.json" hidden>
       <p>${st.bk ? `Last backup ${esc(day(st.bk))}.` : 'No backup yet.'} ${st.h.length >= 5 && (!st.bk || st.bk < daysAgo(14)) ? '<b>Time for a backup.</b> ' : ''}Your log lives on this phone only. Back up once a month and save the file to iCloud Drive or Files; Restore brings it back on any phone.</p></div>`;
   wireFuel();
+  wireMonth();
   const go = () => $('fdate').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   $('gofuel').onclick = $('gowater').onclick = go;
   dayEl.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const v = +b.dataset.wk; wk = v === 0 ? 0 : Math.min(0, wk + v); showLog(); });
