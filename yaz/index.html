@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yaz's 3-Day Split</title>
-<meta name="theme-color" content="#f2e6c9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2a2017" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yaz's Split">
@@ -13,23 +12,21 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: encouraging coach's card — short, plain, confident.
    IDEA: a gym program card she carries between machines.
-   PICTURE: each move demonstrated by a looping figure; the working muscle glows green.
+   PICTURE: each move demonstrated by a looping figure; the working muscle glows orange.
    COLOUR and TYPE: white / deep brown ink, tan bands, green accent; Barlow Condensed + Barlow.
    LAYOUT: title, day tabs, then one column of exercise cards, animation first. */
-:root{color-scheme:light dark;
---bg:light-dark(#fbf4e2,#17120d);--ink:light-dark(#3a2718,#f3ece2);--mut:light-dark(#6f5c4b,#bcab98);
---band:light-dark(#f2e6c9,#2a2017);--card:light-dark(#fffaed,#201912);--line:light-dark(#e3d3ae,#3d3024);
---acc:light-dark(#3f7a3a,#4f8f48);--gold:#c98a1b;--fig:light-dark(#3a2718,#f3ece2);--far:light-dark(#bcaa97,#6b5848);--rig:light-dark(#a8957f,#705c49);--stage:light-dark(#f6ecd4,#261d15)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f7f5f0;--ink:#141414;--mut:#5f5d58;--band:#f7f5f0;--card:#fff;--line:#e6e3dc;
+--acc:#ff6a3d;--gold:#f0a800;--fig:#141414;--far:#b5b2aa;--rig:#9c998f;--stage:#eeece6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 body.resting{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:"League Gothic",Figtree,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 .top{background:var(--band);padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 0}
 .wrap{max-width:760px;margin:0 auto}
@@ -37,8 +34,8 @@ h1{font-size:clamp(34px,8vw,50px)}
 .sub{color:var(--mut);margin:6px 0 18px;max-width:60ch}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--band);padding:8px max(5vw,16px) 0}
 .tabs .wrap{display:flex;gap:6px}
-.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--ink);padding:10px 6px 12px;border-radius:12px 12px 0 0;font:600 17px/1.2 "Barlow Condensed",sans-serif;min-height:44px}
-.tabs a small{display:block;font:500 13px Barlow,sans-serif;color:var(--mut)}
+.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--ink);padding:10px 6px 12px;border-radius:12px 12px 0 0;font:600 17px/1.2 "League Gothic",sans-serif;min-height:44px}
+.tabs a small{display:block;font:500 13px Figtree,sans-serif;color:var(--mut)}
 .tabs a[aria-current=true]{background:var(--bg)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{padding:20px max(5vw,16px) 48px}
@@ -47,19 +44,19 @@ main{padding:20px max(5vw,16px) 48px}
 .rules b{display:block;color:var(--ink);font-size:15px}
 .dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 .dayhead h2{font-size:34px}.dayhead p{margin:2px 0 0;color:var(--mut);font-size:15px}.rh{font-size:26px;margin:28px 0 12px}
-.ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 14px;font:500 14px Barlow,sans-serif;min-height:40px;cursor:pointer}
+.ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 14px;font:500 14px Figtree,sans-serif;min-height:40px;cursor:pointer}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:18px}
 .ex.done{border-color:var(--acc)}
 .stage{position:relative;background:var(--stage);cursor:pointer}
 .stage svg{display:block;width:100%;height:auto;max-height:300px}
-.phase{position:absolute;left:12px;top:10px;font:600 14px Barlow,sans-serif;background:var(--card);padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.phase{position:absolute;left:12px;top:10px;font:600 14px Figtree,sans-serif;background:var(--card);padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
 .paused{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mut)}
 .info{padding:14px 16px 16px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .ex h3{font-size:25px}
 .num{color:var(--acc);margin-right:6px}
-.rx{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
-.rx span{font:500 14px Barlow,sans-serif;color:var(--mut);margin-left:6px}
+.rx{font:700 20px "League Gothic",sans-serif;white-space:nowrap}
+.rx span{font:500 14px Figtree,sans-serif;color:var(--mut);margin-left:6px}
 ul{margin:10px 0 0;padding-left:20px}li{margin:3px 0}
 .chg{margin-top:10px;font-size:14px;color:var(--mut);background:var(--band);border-radius:10px;padding:8px 10px}
 .chg b{color:var(--ink)}
@@ -69,13 +66,13 @@ ul{margin:10px 0 0;padding-left:20px}li{margin:3px 0}
 .inp label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-weight:600}
 .inp input{width:88px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .sets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.sets button{min-width:64px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.sets button{min-width:64px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
 .sets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 details{border-top:1px solid var(--line);padding:14px 0}
-summary{font:700 21px "Barlow Condensed",sans-serif;cursor:pointer;min-height:32px}
+summary{font:700 21px "League Gothic",sans-serif;cursor:pointer;min-height:32px}
 details p,details li{color:var(--mut)}
 .prog{border-top:0;padding:10px 0 0}
-.prog summary{font:600 15px Barlow,sans-serif;color:var(--acc);min-height:44px;display:flex;align-items:center}
+.prog summary{font:600 15px Figtree,sans-serif;color:var(--acc);min-height:44px;display:flex;align-items:center}
 .prog svg{width:100%;height:auto;display:block;overflow:visible}
 .prog .pt{cursor:pointer;outline:none}
 .prog .pt:focus-visible circle.v{stroke:var(--ink);stroke-width:3}
@@ -84,7 +81,7 @@ details p,details li{color:var(--mut)}
 .hist li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);margin:0}
 .legend{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:-6px 0 16px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--acc)}
-.btn{min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:600 16px Barlow,sans-serif;cursor:pointer;color:var(--ink)}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:600 16px Figtree,sans-serif;cursor:pointer;color:var(--ink)}
 .btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.del{color:var(--acc)}
 .end{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
@@ -100,7 +97,7 @@ details p,details li{color:var(--mut)}
 /* rest timer */
 #rest{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
 #rest .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#clock{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch}
+#clock{font:700 34px/1 "League Gothic",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch}
 #rlab{flex:1;font-size:15px;min-width:10ch}
 #rest button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font-weight:600;cursor:pointer}
 #rbar{flex-basis:100%;height:4px;border-radius:2px;background:color-mix(in srgb,var(--bg) 20%,transparent);overflow:hidden}
@@ -119,12 +116,12 @@ details p,details li{color:var(--mut)}
 .goal b{display:block;font-size:17px;font-weight:600}.goal small{display:block;color:var(--mut);font-size:14px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .tile{background:var(--band);border-radius:16px;padding:12px 14px}
-.tile b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tile b{display:block;font:700 30px/1.1 "League Gothic",sans-serif;font-variant-numeric:tabular-nums}
 .tile small{color:var(--mut);font-size:14px}
 .day{border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .day.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .dh{display:flex;align-items:center;gap:10px}
-.dh b{font:700 21px "Barlow Condensed",sans-serif}
+.dh b{font:700 21px "League Gothic",sans-serif}
 .dh small{color:var(--mut);font-size:14px;flex:1}
 .tag{font-weight:600;color:var(--acc);margin-left:6px}
 .add{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:14px;cursor:pointer}
@@ -136,7 +133,7 @@ details p,details li{color:var(--mut)}
 .ent .nt{color:var(--ink);font-style:italic}
 .ent .ed{flex:none;color:var(--acc);font-weight:600;font-size:14px}
 .day details{padding:0 0 0 32px;border:0}
-.day details summary{font:500 14px Barlow,sans-serif;color:var(--mut);min-height:28px}
+.day details summary{font:500 14px Figtree,sans-serif;color:var(--mut);min-height:28px}
 .day details li{font-size:14px}
 .setr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .setr p{flex-basis:100%;color:var(--mut);font-size:14px;margin:0}
@@ -167,23 +164,42 @@ body.resting #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .pad,.padc{fill:var(--rig)}
 .limb,.torso{stroke:var(--fig);stroke-linecap:round;fill:none}.limb{stroke-width:8}.torso{stroke-width:13}
 .torsoF{fill:var(--fig);stroke:var(--fig);stroke-width:6;stroke-linejoin:round}
-.far .limb,.far .foot{stroke:var(--far)}.far .hl{stroke:#a9c9a0}
+.far .limb,.far .foot{stroke:var(--far)}.far .hl{stroke:#ffb9a5}
 .foot{stroke:var(--fig);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}.head{fill:var(--fig)}
 .hl{stroke:var(--acc)}.torsoF.hl{fill:var(--acc);stroke:var(--acc)}.hlc{fill:var(--acc);opacity:.55}
-.eq{fill:light-dark(#5b4636,#cdbba6)}.eqh{fill:var(--stage)}.eqbar{stroke:light-dark(#5b4636,#cdbba6);stroke-width:3}.eqp{stroke:light-dark(#5b4636,#cdbba6);stroke-width:6;stroke-linecap:round}
-.cable{stroke:var(--rig);stroke-width:1.5}.pulley{fill:var(--rig)}.band{stroke:#8a5a2b;stroke-width:3;fill:none}
+.eq{fill:#3a3a37}.eqh{fill:var(--stage)}.eqbar{stroke:#3a3a37;stroke-width:3}.eqp{stroke:#3a3a37;stroke-width:6;stroke-linecap:round}
+.cable{stroke:var(--rig);stroke-width:1.5}.pulley{fill:var(--rig)}.band{stroke:#3381ff;stroke-width:3;fill:none}
 @media(max-width:600px){.rules{grid-template-columns:1fr}.tabs a{font-size:16px}.tiles .tile b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* bento theme */
+.ghost{flex:none}
+h1,h2,h3{font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(64px,19vw,110px);line-height:.92}
+.wnav h2,.dayhead h2{font-size:44px}.rh{font-size:36px}.ex h3{font-size:32px}
+.sub{margin:8px 0 10px}
+.tabs a{border-radius:14px;background:#ebe9e3;margin-bottom:8px;padding:10px 4px;font:600 15px/1.2 Figtree,sans-serif}
+.tabs a[aria-current=true]{background:var(--ink);color:#fff}.tabs a[aria-current=true] small{color:#ddd}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:26px}
+.bt{border:0;border-radius:18px;padding:12px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-decoration:none;color:var(--ink);text-align:left;cursor:pointer}
+.bt span{font-size:28px;line-height:1;margin-bottom:auto}.bt b{font-weight:600;font-size:15px}
+.bt em{font:400 52px/1 "League Gothic",sans-serif;font-style:normal}.bt small{font-size:13px;line-height:1.2}
+.wide{grid-column:1/-1}.wide em{font-size:72px}
+.gy,.pk{grid-column:span 2;cursor:default}
+.or{background:#ff6a3d}.lv{background:#bda8ff}.ye{background:#ffd83d}.mi{background:#93d5ab}.bl{background:#3381ff;color:#fff}.gy{background:#eae8e2}.pk{background:#ff94bd}
+.ex{border:0;border-radius:22px}.ex.done{outline:3px solid var(--acc)}
+.mob .stage{background:#e4dcff}.mob:nth-of-type(3n+1) .stage{background:#d5f0df}.mob:nth-of-type(3n) .stage{background:#ffedaa}
+.btn.go,.sets .hold{background:var(--ink);border-color:var(--ink);color:#fff}
+.day,.goal,.tile{background:#fff;border-color:var(--line)}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <h1>Yaz's 3-Day Split</h1>
-  <p class="sub">Pull, push, legs. Three days a week with a rest day between. Watch the figure, copy the movement, and tap a set when it's done. Tap any animation to pause it.</p>
+  <p class="sub">Flow first, then lift. Tap any animation to pause it.</p>
 </div></header>
 <nav class="tabs" aria-label="Days"><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
-  <div class="legend" id="legend"><span class="dot"></span>Green = the muscle that should be doing the work</div>
+  <div class="legend" id="legend"><span class="dot"></span>Orange = the muscle that should be doing the work</div>
   <section id="day"></section>
   <div id="extras">
   <h2 class="rh">Every session</h2>
@@ -192,10 +208,9 @@ body.resting #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
     <div><b>Go slow on the way down</b>Take 2–3 seconds to lower every rep. That's where good form comes from.</div>
     <div><b>Then add weight</b>Hit the top of the rep range on every set? Next session, go up by the smallest jump.</div>
   </div>
-  <details><summary>Warm-up (5–8 min)</summary>
-    <ul><li>5 minutes of easy cardio (bike, incline walk, rower).</li>
-    <li>Pull day: 10 band pull-aparts, 10 arm circles each way. Push day: 10 band pull-aparts, 10 light push-ups (knees are fine). Legs: 10 bodyweight squats, 10 glute bridges, 5 lunges per leg.</li>
-    <li>Do 1–2 light practice sets of the first exercise before the real sets.</li></ul>
+  <details><summary>Before your first lift</summary>
+    <ul><li>Optional: 5 minutes of easy cardio before the warm-up flow.</li>
+    <li>Do 1–2 light practice sets of the first lift before the real sets.</li></ul>
   </details>
   <details><summary>Weekly schedule and tips</summary>
     <ul><li>Example: Monday pull, Wednesday push, Friday legs.</li>
@@ -554,6 +569,16 @@ const EX = {
     props: [{ k: 'rect', x: 40, y: 196, w: 220, h: 4, r: 2 }],
   },
   // ---------- Yoga cool-down poses. tempo: [hold start, ease in, hold stretch, ease out] ----------
+  armCircles: { view: 'side', anchor: { j: 'nAnkle', at: [150, 194] }, hl: ['ua'], tempo: [0.2, 1.8, 0.2, 1.8],
+    A: { t: 0, a: [180, 180], l: [180, 180] }, B: { t: 0, a: [-180, -180], l: [180, 180] }, props: [] },
+  birdDog: { view: 'side', anchor: { j: 'nKnee', at: [140, 194] }, hl: ['torso', 'glute'], tempo: [0.5, 1.6, 1.5, 1.6],
+    A: { t: 71, a: [180, 180], l: [180, 270], f: 270 }, B: { t: 71, a: [78, 78], a2: [180, 180], l: [180, 270], l2: [272, 272], f: 270 }, props: [] },
+  legSwing: { view: 'side', anchor: { j: 'hip', at: [150, 106] }, hl: ['n.th', 'glute'], tempo: [0.1, 1, 0.1, 1],
+    A: { t: 0, a: [120, 90], l: [138, 155], l2: [180, 180] }, B: { t: 0, a: [120, 90], l: [218, 232], l2: [180, 180] }, props: [{ k: 'line', p: [[210, 50], [210, 200]] }] },
+  deepSquat: { view: 'side', anchor: { j: 'nAnkle', at: [150, 194] }, hl: ['th', 'glute'], tempo: [0.5, 2, 2, 2],
+    A: { t: 0, a: [180, 180], l: [180, 180], f: 90 }, B: { t: 30, a: [125, 45], l: [82, 208], f: 90 }, props: [] },
+  gluteBridge: { view: 'side', anchor: { j: 'sh', at: [100, 188] }, hl: ['glute'], tempo: [0.4, 1.2, 1, 1.4],
+    A: { t: 270, a: [92, 92], l: [41, 139] }, B: { t: 240, a: [92, 92], l: [84, 152] }, props: [] },
   childPose: { view: 'side', anchor: { j: 'nKnee', at: [170, 194] }, hl: ['torso'], tempo: [1, 3, 5, 3],
     A: { t: 76, a: [160, 130], l: [150, 270], f: 270 }, B: { t: 96, h: 8, a: [100, 90], l: [118, 270], f: 270 }, props: [] },
   catCow: { view: 'side', anchor: { j: 'nKnee', at: [120, 194] }, hl: ['torso'], tempo: [1.2, 2.5, 1.2, 2.5],
@@ -642,23 +667,30 @@ const DAYS = [
    ch:'Was 2 × 60 s. Shorter, cleaner holds. Add 5 seconds each week.'}
  ]}
 ];
-// Cool-down yoga, shown after the lifts on each day. Not counted as sets or logged.
+// Warm-up yoga and mobility, shown before the lifts on each day. Not counted as sets or logged.
 const YOGA = {
   pull: [
-    { a: 'childPose', n: "Child's Pose", sec: 45, ph: ['Sit back to your heels', 'Come up slowly', 'Breathe into your back'], c: ['Knees wide or together, whatever is comfortable.', 'Walk your hands forward and let your chest sink.'] },
-    { a: 'catCow', n: 'Cat–Cow', sec: 45, ph: ['Round your back', 'Drop belly, look up', 'Drop belly, look up'], c: ['Hands under shoulders, knees under hips.', 'Move with your breath: exhale to round, inhale to arch.'] },
+    { a: 'armCircles', n: 'Arm Circles', sec: 30, ph: ['Circle up', 'Circle back', 'Keep going'], c: ['Start small and get bigger.', 'Half the time forward, half backward.'] },
+    { a: 'catCow', n: 'Cat–Cow', sec: 30, ph: ['Round your back', 'Drop belly, look up', 'Drop belly, look up'], c: ['Hands under shoulders, knees under hips.', 'Move with your breath: exhale to round, inhale to arch.'] },
+    { a: 'birdDog', n: 'Bird Dog', sec: 40, ph: ['Reach long', 'Return', 'Hold steady'], c: ['Opposite arm and leg, then switch.', 'Keep hips level.'] },
     { a: 'downDog', n: 'Downward Dog', sec: 30, ph: ['Lift hips high', 'Bend the knees', 'Press the floor away'], c: ['Knees can stay soft.', 'Long back matters more than heels on the floor.'] },
+    { a: 'childPose', n: "Child's Pose", sec: 30, ph: ['Sit back to your heels', 'Come up slowly', 'Breathe into your back'], c: ['Knees wide or together, whatever is comfortable.', 'Walk your hands forward and let your chest sink.'] },
   ],
   push: [
+    { a: 'armCircles', n: 'Arm Circles', sec: 30, ph: ['Circle up', 'Circle back', 'Keep going'], c: ['Start small and get bigger.', 'Half the time forward, half backward.'] },
+    { a: 'catCow', n: 'Cat–Cow', sec: 30, ph: ['Round your back', 'Drop belly, look up', 'Drop belly, look up'], c: ['Hands under shoulders, knees under hips.', 'Move with your breath: exhale to round, inhale to arch.'] },
+    { a: 'puppy', n: 'Puppy Pose', sec: 30, ph: ['Walk hands forward', 'Come up slowly', 'Melt your chest down'], c: ['Hips stay over your knees.', 'Rest your forehead on the floor or a folded towel.'] },
+    { a: 'cobra', n: 'Cobra', sec: 30, ph: ['Lift your chest', 'Lower down', 'Long and easy'], c: ['Hips stay on the floor, elbows can stay bent.', 'Stop before your lower back pinches.'] },
     { a: 'chestOpener', n: 'Standing Chest Opener', sec: 30, ph: ['Clasp hands behind you', 'Release', 'Lift chest, breathe'], c: ['Hold a towel if your hands don\'t meet.', 'Roll shoulders back and down. No arching hard through the low back.'] },
-    { a: 'puppy', n: 'Puppy Pose', sec: 45, ph: ['Walk hands forward', 'Come up slowly', 'Melt your chest down'], c: ['Hips stay over your knees.', 'Rest your forehead on the floor or a folded towel.'] },
     { a: 'triceps', n: 'Overhead Triceps Stretch', sec: 30, side: true, ph: ['Reach down your back', 'Arm back up', 'Gentle press on the elbow'], c: ['Other hand holds the elbow. Don\'t yank it.', 'Keep ribs down and head tall.'] },
   ],
   legs: [
+    { a: 'legSwing', n: 'Leg Swings', sec: 30, side: true, ph: ['Swing back', 'Swing forward', 'Smooth and easy'], c: ['Hold a rack or wall.', 'Stay tall and only swing as far as feels loose.'] },
+    { a: 'gluteBridge', n: 'Glute Bridge', sec: 30, ph: ['Lift hips', 'Lower slowly', 'Squeeze'], c: ['Feet flat, close to your hips.', 'Push through heels without arching the lower back.'] },
+    { a: 'deepSquat', n: 'Deep Squat Hold', sec: 30, ph: ['Sink down', 'Stand up', 'Breathe at the bottom'], c: ['Hold a post if you need to.', 'Heels down, chest up, only as low as is comfortable.'] },
     { a: 'lowLunge', n: 'Low Lunge', sec: 30, side: true, ph: ['Sink hips forward', 'Ease back', 'Tuck and breathe'], c: ['Pad your back knee.', 'Squeeze the back-leg glute to feel the front of the hip open. Arms can stay down.'] },
-    { a: 'forwardFold', n: 'Seated Forward Fold', sec: 45, ph: ['Hinge forward', 'Roll up slowly', 'Soften and breathe'], c: ['Bend your knees as much as you need.', 'Reach toward shins or feet, wherever you get to.'] },
     { a: 'figureFour', n: 'Reclined Figure Four', sec: 30, side: true, ph: ['Draw legs toward you', 'Lower gently', 'Relax the hip'], c: ['Cross one ankle over the other knee.', 'Hold behind the bottom thigh and keep your head on the floor.'] },
-    { a: 'cobra', n: 'Cobra', sec: 30, ph: ['Lift your chest', 'Lower down', 'Long and easy'], c: ['Hips stay on the floor, elbows can stay bent.', 'Stop before your lower back pinches.'] },
+    { a: 'forwardFold', n: 'Seated Forward Fold', sec: 30, ph: ['Hinge forward', 'Roll up slowly', 'Soften and breathe'], c: ['Bend your knees as much as you need.', 'Reach toward shins or feet, wherever you get to.'] },
   ],
 };
 const ROT = DAYS.map(d => d.id);
@@ -748,7 +780,13 @@ function show(id) {
   const d = DAYS.find(x => x.id === id) || DAYS[0];
   const wd = weekDays(0), lft = left(wd), [dn, tt] = totals(d.id);
   dayEl.innerHTML = `<a class="wkline" href="#log"><b>This week</b>${ROT.map(k => lft.includes(k) ? `<span>${esc(dayName(k))}</span>` : `<span class="ok">✓ ${esc(dayName(k))}</span>`).join('')}${lft.length ? '' : '<span class="star">★</span>'}<span class="go">Log ›</span></a>
-    <div class="dayhead"><div><h2>${d.tab}: ${d.name}</h2><p>${d.full} · about 45–55 min · <span id="cnt">${dn} of ${tt} sets</span></p></div><button class="ghost" id="reset">Clear sets</button></div>` +
+    <div class="dayhead"><div><h2>${d.tab}: ${d.name}</h2><p>${d.full} · about 55–60 min · <span id="cnt">${dn} of ${tt} sets</span></p></div><button class="ghost" id="reset">Clear sets</button></div>` +
+   `<h2 class="rh">Warm-up flow</h2><p class="yn">Yoga and mobility, about 5 minutes. Move gently, then lift.</p>`
+   + YOGA[d.id].map(y => `<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
+     <div class="info"><div class="row"><h3>${esc(y.n)}</h3><div class="rx">${y.sec} s${y.side ? '<span>each side</span>' : ''}</div></div>
+     <ul>${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+     <div class="sets"><button type="button" class="hold" data-sec="${y.sec}" data-n="${esc(y.n)}">Start ${y.sec} s hold</button></div></div></article>`).join('')
+   + `<h2 class="rh">Lifts</h2>` +
    d.ex.map((e, i) => {
      const n = setsN(e), done = ticks(d.id, e.a), hh = hist(e.a), l = hh[hh.length - 1];
      const sets = Array.from({ length: n }, (_, s) => `<button type="button" aria-pressed="${!!done[s]}" data-a="${e.a}" data-s="${s}" aria-label="Set ${s + 1}">${setLabel(done[s], s, e)}</button>`).join('');
@@ -761,14 +799,9 @@ function show(id) {
        <label for="r-${e.a}">${timed(e) ? 'Seconds' : 'Reps'} <input id="r-${e.a}" data-r="${e.a}" inputmode="numeric" placeholder="${timed(e) ? '30' : planReps(e)}" autocomplete="off" value="${esc(st.r[e.a] || '')}"></label></div>
      <div class="sets">${sets}</div>${progress(e)}</div></article>`;
    }).join('')
-   + `<h2 class="rh">Cool-down yoga</h2><p class="yn">About ${d.id === 'legs' ? 5 : 3}–${d.id === 'legs' ? 6 : 4} minutes. Ease in, breathe slowly, and never push into pain.</p>`
-   + YOGA[d.id].map(y => `<article class="ex"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
-     <div class="info"><div class="row"><h3>${esc(y.n)}</h3><div class="rx">${y.sec} s${y.side ? '<span>each side</span>' : ''}</div></div>
-     <ul>${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-     <div class="sets"><button type="button" class="hold" data-sec="${y.sec}" data-n="${esc(y.n)}">Start ${y.sec} s hold</button></div></div></article>`).join('')
    + `<div class="end"><button type="button" class="btn go" id="fin">Finish and log ${esc(d.name.toLowerCase())} day</button></div>`;
   if (io) io.disconnect();
-  const list = [...d.ex, ...YOGA[d.id]];
+  const list = [...YOGA[d.id], ...d.ex];
   cards = [...dayEl.querySelectorAll('.stage')].map((el, i) => ({ el, svg: el.querySelector('svg'), lab: el.querySelector('.phase'), pz: el.querySelector('.paused'), ex: EX[list[i].a], ph: list[i].ph, t: 0, play: !reduce, vis: true }));
   cards.forEach(c => { draw(c); c.pz.textContent = c.play ? '' : 'Tap to play'; io && io.observe(c.el); });
   cards.forEach(c => {
@@ -879,7 +912,11 @@ function showLog() {
   const entry = x => { const meta = [x.total ? `${x.done} of ${x.total} sets` : '', x.min ? `${x.min} min` : '', x.rpe != null ? `Effort ${x.rpe}/10` : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="ent" data-ed="${x.id}"><i class="dt"></i><span><b>${esc(nameOf(x))}</b>${meta ? `<small>${meta}</small>` : ''}${x.note ? `<small class="nt">${esc(x.note)}</small>` : ''}</span><span class="ed">Edit</span></button>`
       + (x.ex && x.ex.length ? `<details><summary>${x.ex.length} exercise${x.ex.length === 1 ? '' : 's'}</summary><ul>${x.ex.map(e => `<li>${esc((exOf(e.a) || { n: e.a }).n)}: ${esc(sumTxt(e, e.a))}</li>`).join('')}</ul></details>` : ''); };
-  dayEl.innerHTML = fuel() + `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
+  const tile = (id, cls, icon) => `<a class="bt ${cls}" href="#${id}"><span aria-hidden="true">${icon}</span><b>${esc(id === 'legs' ? 'Legs' : dayName(id))}</b></a>`;
+  const home = `<div class="bento">${tile('pull', 'or', '↓')}${tile('push', 'lv', '↑')}${tile('legs', 'ye', '◆')}<button type="button" class="bt mi" id="gofuel"><span aria-hidden="true">✚</span><b>Food</b></button>
+    <button type="button" class="bt wide bl" id="gowater"><em>${water(st.water[today()] || 0)}</em><small>water today</small></button>
+    <div class="bt gy"><em>${st.h.filter(x => weekDays(0).includes(x.d)).length}</em><small>workouts this week</small></div><div class="bt pk"><em>${stars().length}</em><small>stars earned</small></div></div>`;
+  dayEl.innerHTML = home + fuel() + `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
     <div class="goal${l.length ? '' : ' won'}"><span class="big" aria-hidden="true">${l.length ? '☆' : '★'}</span><span><b>${l.length ? (wk === 0 ? `${l.map(dayName).join(', ')} left for this week's star` : 'No star this week') : 'Week complete. Star earned!'}</b><small>${all} star${all === 1 ? '' : 's'} so far${sk > 1 ? ` · ${sk} weeks in a row` : ''} · do all three days between Sunday and Saturday</small></span></div>
     <div class="tiles"><div class="tile"><b>${es.length}</b><small>Workouts</small></div><div class="tile"><b>${sets}</b><small>Sets done</small></div><div class="tile"><b>${min}</b><small>Minutes</small></div></div>
     ${days.map(d => { const de = es.filter(x => x.d === d), fut = d > td;
@@ -890,6 +927,8 @@ function showLog() {
     <div class="setr"><button class="btn go" type="button" id="bk">Back up</button><button class="btn" type="button" id="rs">Restore</button><button class="btn" type="button" id="csv">Export CSV</button><input type="file" id="rsf" accept="application/json,.json" hidden>
       <p>${st.bk ? `Last backup ${esc(day(st.bk))}.` : 'No backup yet.'} ${st.h.length >= 5 && (!st.bk || st.bk < daysAgo(14)) ? '<b>Time for a backup.</b> ' : ''}Your log lives on this phone only. Back up once a month and save the file to iCloud Drive or Files; Restore brings it back on any phone.</p></div>`;
   wireFuel();
+  const go = () => $('fdate').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  $('gofuel').onclick = $('gowater').onclick = go;
   dayEl.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const v = +b.dataset.wk; wk = v === 0 ? 0 : Math.min(0, wk + v); showLog(); });
   dayEl.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openLog({ mode: 'add', d: b.dataset.add }));
   dayEl.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => openLog({ mode: 'edit', id: b.dataset.ed }));
