@@ -1,11 +1,14 @@
 // Lift & Rehab offline cache. Bump VERSION when the app files change.
-const VERSION = "lift-rehab-5";
+const VERSION = "lift-rehab-6";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("lift-rehab-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
+  // Only this app's own files: leave other apps in subfolders (like yaz/) to their own service worker.
+  const scope = new URL(self.registration.scope);
+  if (u.origin === location.origin && (!u.pathname.startsWith(scope.pathname) || u.pathname.slice(scope.pathname.length).includes("/"))) return;
   if (r.mode === "navigate") { // newest page when online (always revalidated), cached copy when offline
     e.respondWith(fetch(r, { cache: "no-cache" }).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return res; }).catch(() => caches.match("index.html")));
     return;
