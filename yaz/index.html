@@ -529,7 +529,7 @@ const EX = {
     A: { a: [100, 8], l: [150, 180], ls: [0.35, 1] },
     B: { a: [18, 4], l: [150, 180], ls: [0.35, 1] },
     props: [
-      { k: 'rect', x: 118, y: 140, w: 64, h: 9 }, { k: 'line', p: [[150, 149], [150, 200]] },
+      { k: 'rect', x: 124, y: 70, w: 52, h: 72, r: 10 }, { k: 'rect', x: 112, y: 140, w: 76, h: 10 }, { k: 'line', p: [[128, 150], [122, 200]] }, { k: 'line', p: [[172, 150], [178, 200]] },
       { k: 'db', at: 'rHand', ang: 90, front: true }, { k: 'db', at: 'lHand', ang: 90, front: true },
     ],
   },
@@ -921,7 +921,7 @@ let athlete = false;
 function paint(c) {
   if (!athlete) { c.svg.innerHTML = render(c.ex, c.t); return; }
   if (!c.cv) {
-    c.cv = document.createElement('canvas'); c.cv.className = 'fig-body'; c.cv.width = 600; c.cv.height = 408;
+    c.cv = document.createElement('canvas'); c.cv.className = 'fig-body'; c.cv.width = 900; c.cv.height = 612;
     c.fg = c.svg.cloneNode(false); c.fg.setAttribute('class', 'fig-fg');
     const box = document.createElement('div'); box.className = 'fig';
     c.svg.replaceWith(box); box.append(c.svg, c.cv, c.fg);
@@ -929,8 +929,8 @@ function paint(c) {
   }
   const r = render(c.ex, c.t, true);
   c.svg.innerHTML = r.back; c.fg.innerHTML = r.front;
-  c.g.clearRect(0, 0, 600, 408);
-  c.g.drawImage(Athlete.draw(c.ex, r.J, r.p, { scale: 2 }), 0, 0);
+  c.g.clearRect(0, 0, 900, 612);
+  c.g.drawImage(Athlete.draw(c.ex, r.J, r.p, { scale: 3 }), 0, 0);
 }
 function draw(c) {
   paint(c);

@@ -10,7 +10,7 @@
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const mix = (a, b, k) => add(a, mul(sub(b, a), k));
 
-  const K = 105;           // drawing units per metre of the model
+  const K = 110;           // drawing units per metre of the model
   let M = null, gl, cv, U, mats, hi;
 
   // Orthonormal frame with y along the bone; hint keeps the twist steady
@@ -66,7 +66,9 @@
       const wide = (q, w) => front ? P(q) : P(q, -face * sg * w);
       const shoulder = front ? P(J[s + 'Sh']) : wide(sh, 15);
       const hipJ = front ? P(J[s + 'Hip']) : wide(hip, 9);
-      const elbow = wide(J[s + 'Elbow'], 16), hand = wide(J[s + 'Hand'], 14);
+      const elbow = wide(J[s + 'Elbow'], 16), grip = wide(J[s + 'Hand'], 14);
+      // the model's wrist sits just short of the grip, so her palm lands on the weight or handle
+      const hand = sub(grip, mul(norm(sub(grip, elbow)), 9));
       const knee = wide(J[s + 'Knee'], 9), ankle = wide(J[s + 'Ankle'], 9);
       const toe = front ? add(ankle, [sg * 3, -6, 11]) : wide(J[s + 'Toe'], 9);
       const clav = mix(neck, shoulder, 0.25);
@@ -143,9 +145,12 @@
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D tex; uniform vec4 flat_;
       varying vec2 t; varying vec3 n; varying float h;
       void main(){ if(flat_.a>0.){ gl_FragColor=flat_; return; }
-        float l=.72+.38*max(dot(normalize(n),normalize(vec3(-.3,.5,.8))),0.);
-        vec3 c=texture2D(tex,t).rgb*l;
-        c=mix(c, vec3(.20,.66,.90)*(l+.05), clamp(h,0.,1.)*.55);
+        vec3 nn=normalize(n); if(!gl_FrontFacing) nn=-nn;
+        float key=max(dot(nn,normalize(vec3(-.35,.55,.75))),0.), sky=.5+.5*nn.y, rim=pow(1.-clamp(abs(nn.z),0.,1.),3.);
+        float l=.66+.16*sky+.34*key;
+        vec3 c=texture2D(tex,t,-.4).rgb; c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.06);
+        c=c*l+vec3(1.,.9,.75)*rim*.13;
+        c=mix(c, vec3(.12,.68,1.)*(l+.08), clamp(h,0.,1.)*.55);
         gl_FragColor=vec4(c,1.); }`));
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
@@ -162,6 +167,8 @@
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
     gl.generateMipmap(gl.TEXTURE_2D);
+    const af = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     U = { bones: gl.getUniformLocation(pr, 'bones[0]'), hi: gl.getUniformLocation(pr, 'hi[0]'), flat: gl.getUniformLocation(pr, 'flat_') };
     mats = new Float32Array(J * 16); hi = new Float32Array(J);
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
