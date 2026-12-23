@@ -225,8 +225,22 @@ h1{position:relative}
 .md:disabled{opacity:.4;cursor:default}.md.now{outline:2.5px solid var(--forest)}
 .md span{display:flex;gap:2px;min-height:8px}
 .md i,.key i{width:8px;height:8px;border-radius:50%;display:inline-block}
-i.f{background:var(--gum)}
+i.f{background:var(--forest)}
 .key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:8px 0}.key span{display:flex;align-items:center;gap:5px}
+.fstar{position:relative;display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle}
+.fstar svg{position:absolute;inset:0;width:100%;height:100%;stroke-linejoin:round}
+.fstar .o path{fill:#fff8e8;stroke:var(--grape);stroke-width:7}
+.fstar .f{transition:clip-path .6s}.fstar .f path{fill:#f5b81f;stroke:var(--grape);stroke-width:7}
+.fstar.full{filter:drop-shadow(0 0 6px #f5b81f)}
+.goal .fstar{width:52px;height:52px}
+.bt.starbt{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center;gap:16px;cursor:default}
+.starbt .fstar{width:88px;height:88px}.starbt span{margin:0}.starbt em{display:block}
+.wide2{grid-column:span 2;cursor:default}
+.cardio{margin:0 0 26px}
+.copt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.copt button{min-height:76px;border-radius:16px;border:3px solid var(--berry);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.copt span{font-size:26px;line-height:1}
+.copt button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
 </style>
 </head>
 <body>
@@ -763,6 +777,34 @@ const nameOf = x => dayName(x.s) ? `${dayName(x.s)} day` : (x.name || 'Other wor
 // Stars: a week earns one when pull, push and legs are all logged between Sunday and Saturday.
 const left = ds => ROT.filter(k => !st.h.some(x => x.s === k && ds.includes(x.d)));
 const stars = () => { const w = {}; st.h.forEach(x => { if (ROT.includes(x.s)) (w[sunOf(x.d)] = w[sunOf(x.d)] || new Set()).add(x.s); }); return Object.keys(w).filter(k => w[k].size === ROT.length); };
+// This week's star fills by a third for each of the three days
+const starFill = ds => { const n = ROT.length - left(ds).length;
+  const path = '<path d="M50 5 61.8 36.8 95.7 38.2 69.1 59.2 78.2 91.8 50 73 21.8 91.8 30.9 59.2 4.3 38.2 38.2 36.8Z"/>';
+  return `<span class="fstar${n === ROT.length ? ' full' : ''}" role="img" aria-label="${n} of ${ROT.length} days done"><svg viewBox="0 0 100 100" class="o">${path}</svg><svg viewBox="0 0 100 100" class="f" style="clip-path:inset(${n === ROT.length ? 0 : [100, 58, 40][n]}% 0 0 0)">${path}</svg></span>`; };
+
+// ---------- Cardio ----------
+const CARDIO = [['Running', '🏃🏾‍♀️'], ['Walking', '🚶🏾‍♀️'], ['Swimming', '🏊🏾‍♀️'], ['Cycling', '🚴🏾‍♀️']];
+let cardio = 'Walking', cmin = '';
+function cardioBox() {
+  const done = st.h.filter(x => x.cardio && x.d === today());
+  return `<section class="cardio"><h2 class="rh">Cardio</h2>
+    <div class="copt" role="group" aria-label="Type of cardio">${CARDIO.map(c => `<button type="button" data-cd="${c[0]}" aria-pressed="${cardio === c[0]}"><span aria-hidden="true">${c[1]}</span>${c[0]}</button>`).join('')}</div>
+    <form class="ff cf"><input class="cmin" type="number" inputmode="numeric" min="1" max="600" aria-label="Minutes" placeholder="Minutes" value="${esc(cmin)}"><button class="btn go">Log cardio</button></form>
+    ${done.length ? `<p class="rd">Today: ${done.map(x => `${esc(x.name)}${x.min ? ` ${x.min} min` : ''}`).join(' · ')}</p>` : ''}</section>`;
+}
+function wireCardio(again) {
+  const box = dayEl.querySelector('.cardio'); if (!box) return;
+  box.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { cardio = b.dataset.cd; box.querySelectorAll('[data-cd]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  box.querySelector('.cmin').oninput = ev => { cmin = ev.target.value; };
+  box.querySelector('form').onsubmit = ev => {
+    ev.preventDefault();
+    const min = parseInt(cmin, 10);
+    if (!(min > 0 && min <= 600)) { toast('Enter how many minutes'); return; }
+    st.h.push({ id: uid(), d: today(), s: 'other', name: cardio, cardio: true, min, rpe: null, note: '' });
+    cmin = ''; save(); keep(); toast(`${cardio} logged. Nice work!`); again();
+  };
+}
+
 const streak = () => { const got = new Set(stars()); let n = 0, d = parse(weekDays(0)[0]); if (!got.has(iso(d))) d.setDate(d.getDate() - 7); while (got.has(iso(d))) { n++; d.setDate(d.getDate() - 7); } return n; };
 
 // Units and per-set records
@@ -821,7 +863,7 @@ function setLabel(rec, s, e) { return rec ? `✓ ${rec.r != null ? rec.r + (time
 function show(id) {
   const d = DAYS.find(x => x.id === id) || DAYS[0];
   const wd = weekDays(0), lft = left(wd), [dn, tt] = totals(d.id);
-  dayEl.innerHTML = `<a class="wkline" href="#log"><b>This week</b>${ROT.map(k => lft.includes(k) ? `<span>${esc(dayName(k))}</span>` : `<span class="ok">✓ ${esc(dayName(k))}</span>`).join('')}${lft.length ? '' : '<span class="star">★</span>'}<span class="go">Log ›</span></a>
+  dayEl.innerHTML = `<a class="wkline" href="#log"><b>This week</b>${ROT.map(k => lft.includes(k) ? `<span>${esc(dayName(k))}</span>` : `<span class="ok">✓ ${esc(dayName(k))}</span>`).join('')}${starFill(wd)}<span class="go">Log ›</span></a>
     <div class="dayhead"><div><h2>${d.tab}: ${d.name}</h2><p>${d.full} · about 55–60 min · <span id="cnt">${dn} of ${tt} sets</span></p></div><button class="ghost" id="reset">Clear sets</button></div>` +
    `<h2 class="rh">Warm-up flow</h2><p class="yn">Yoga and mobility, about 5 minutes. Move gently, then lift.</p>`
    + YOGA[d.id].map(y => `<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
@@ -841,6 +883,7 @@ function show(id) {
        <label for="r-${e.a}">${timed(e) ? 'Seconds' : 'Reps'} <input id="r-${e.a}" data-r="${e.a}" inputmode="numeric" placeholder="${timed(e) ? '30' : planReps(e)}" autocomplete="off" value="${esc(st.r[e.a] || '')}"></label></div>
      <div class="sets">${sets}</div>${progress(e)}</div></article>`;
    }).join('')
+   + cardioBox()
    + `<div class="end"><button type="button" class="btn go" id="fin">Finish and log ${esc(d.name.toLowerCase())} day</button></div>`;
   if (io) io.disconnect();
   const list = [...YOGA[d.id], ...d.ex];
@@ -853,6 +896,7 @@ function show(id) {
   $('reset').onclick = () => { if (!totals(d.id)[0] || confirmBox('Clear all ticked sets for today?')) { st.c[d.id] = {}; delete st.t[d.id]; save(); stopRest(); show(d.id); } };
   $('fin').onclick = () => { if (!totals(d.id)[0]) { toast('Tick at least one set before finishing'); return; } openLog({ mode: 'finish', s: d.id }); };
   dayEl.querySelectorAll('.sets button[data-a]').forEach(b => b.onclick = () => tick(d, b));
+  wireCardio(() => { const y = scrollY; show(d.id); scrollTo(0, y); });
   dayEl.querySelectorAll('.hold').forEach(b => b.onclick = () => rest(+b.dataset.sec, b.dataset.n, 'Stretch done'));
 }
 const confirmBox = msg => { try { return confirm(msg); } catch (e) { return true; } };
@@ -964,7 +1008,7 @@ const fuelLine = d => { const n = foodOn(d).length, w = st.water[d]; return n ||
 
 // ---------- Month view ----------
 let mo = 0; // 0 = this month, -1 = last month
-const DOT = { pull: '--orange', push: '--grape', legs: '--olive', other: '--berry' };
+const DOT = { pull: '--orange', push: '--grape', legs: '--olive', cardio: '--gum', other: '--berry' };
 function month() {
   const t = new Date(), first = new Date(t.getFullYear(), t.getMonth() + mo, 1), pre = iso(first).slice(0, 7);
   const len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -975,11 +1019,11 @@ function month() {
   for (let i = 1; i <= len; i++) {
     const d = `${pre}-${String(i).padStart(2, '0')}`, de = es.filter(x => x.d === d), ex = !!(st.water[d] || foodOn(d).length);
     const label = [day(d), ...de.map(nameOf), ex ? 'food or water logged' : ''].filter(Boolean).join(', ');
-    cells += `<button type="button" class="md${d === today() ? ' now' : ''}" data-md="${d}" aria-label="${esc(label)}"${d > today() ? ' disabled' : ''}>${i}<span>${de.map(x => `<i style="background:var(${DOT[x.s] || DOT.other})"></i>`).join('')}${ex ? '<i class="f"></i>' : ''}</span></button>`;
+    cells += `<button type="button" class="md${d === today() ? ' now' : ''}" data-md="${d}" aria-label="${esc(label)}"${d > today() ? ' disabled' : ''}>${i}<span>${de.map(x => `<i style="background:var(${(x.cardio ? DOT.cardio : DOT[x.s] || DOT.other)})"></i>`).join('')}${ex ? '<i class="f"></i>' : ''}</span></button>`;
   }
   return `<div class="wnav mnav"><button type="button" class="ib" data-mo="-1" aria-label="Previous month">‹</button><h2>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><button type="button" class="ib" data-mo="1" aria-label="Next month"${mo >= 0 ? ' disabled' : ''}>›</button></div>
     <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<b>${x}</b>`).join('')}${cells}</div>
-    <p class="key">${[['pull', 'Pull'], ['push', 'Push'], ['legs', 'Legs'], ['other', 'Other']].map(x => `<span><i style="background:var(${DOT[x[0]]})"></i>${x[1]}</span>`).join('')}<span><i class="f"></i>Food or water</span></p>
+    <p class="key">${[['pull', 'Pull'], ['push', 'Push'], ['legs', 'Legs'], ['cardio', 'Cardio'], ['other', 'Other']].map(x => `<span><i style="background:var(${DOT[x[0]]})"></i>${x[1]}</span>`).join('')}<span><i class="f"></i>Food or water</span></p>
     <p class="rd">${es.length} workout${es.length === 1 ? '' : 's'} · water logged ${wat} day${wat === 1 ? '' : 's'} · food logged ${fed} day${fed === 1 ? '' : 's'}</p>`;
 }
 function wireMonth() {
@@ -1004,9 +1048,10 @@ function showLog() {
   const tile = (id, cls, icon) => `<a class="bt ${cls}" href="#${id}"><span aria-hidden="true">${icon}</span><b>${esc(id === 'legs' ? 'Legs' : dayName(id))}</b></a>`;
   const home = `<div class="bento">${tile('pull', 'or', '↓')}${tile('push', 'lv', '↑')}${tile('legs', 'ye', '◆')}<button type="button" class="bt mi" id="gofuel"><span aria-hidden="true">✚</span><b>Food</b></button>
     <button type="button" class="bt wide bl" id="gowater"><em>${water(st.water[today()] || 0)}</em><small>water today</small></button>
-    <div class="bt gy"><em>${st.h.filter(x => weekDays(0).includes(x.d)).length}</em><small>workouts this week</small></div><div class="bt pk"><em>${stars().length}</em><small>stars earned</small></div></div>`;
-  dayEl.innerHTML = home + fuel() + `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
-    <div class="goal${l.length ? '' : ' won'}"><span class="big" aria-hidden="true">${l.length ? '☆' : '★'}</span><span><b>${l.length ? (wk === 0 ? `${l.map(dayName).join(', ')} left for this week's star` : 'No star this week') : 'Week complete. Star earned!'}</b><small>${all} star${all === 1 ? '' : 's'} so far${sk > 1 ? ` · ${sk} weeks in a row` : ''} · do all three days between Sunday and Saturday</small></span></div>
+    <div class="bt wide pk starbt">${starFill(weekDays(0))}<div><em>${ROT.length - left(weekDays(0)).length} of 3</em><small>${left(weekDays(0)).length ? `days done. Finish ${left(weekDays(0)).map(dayName).join(', ')} to earn this week's star` : 'Star earned this week!'}</small></div></div>
+    <div class="bt gy wide2"><em>${st.h.filter(x => weekDays(0).includes(x.d)).length}</em><small>workouts this week</small></div><div class="bt ye wide2"><em>${stars().length}</em><small>stars earned</small></div></div>`;
+  dayEl.innerHTML = home + cardioBox() + fuel() + `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
+    <div class="goal${l.length ? '' : ' won'}">${starFill(days)}<span><b>${l.length ? (wk === 0 ? `${l.map(dayName).join(', ')} left for this week's star` : 'No star this week') : 'Week complete. Star earned!'}</b><small>${all} star${all === 1 ? '' : 's'} so far${sk > 1 ? ` · ${sk} weeks in a row` : ''} · do all three days between Sunday and Saturday</small></span></div>
     <div class="tiles"><div class="tile"><b>${es.length}</b><small>Workouts</small></div><div class="tile"><b>${sets}</b><small>Sets done</small></div><div class="tile"><b>${min}</b><small>Minutes</small></div></div>
     ${days.map(d => { const de = es.filter(x => x.d === d), fut = d > td;
       return `<div class="day${d === td ? ' today' : ''}"><div class="dh"><b>${esc(parse(d).toLocaleDateString(undefined, { weekday: 'long' }))}</b><small>${esc(short(d))}${d === td ? '<span class="tag">Today</span>' : ''}</small>${fut ? '' : `<button type="button" class="add" data-add="${d}" aria-label="Log a workout on ${esc(day(d))}">+ Log</button>`}</div>
@@ -1018,6 +1063,7 @@ function showLog() {
       <p>${st.bk ? `Last backup ${esc(day(st.bk))}.` : 'No backup yet.'} ${st.h.length >= 5 && (!st.bk || st.bk < daysAgo(14)) ? '<b>Time for a backup.</b> ' : ''}Your log lives on this phone only. Back up once a month and save the file to iCloud Drive or Files; Restore brings it back on any phone.</p></div>`;
   wireFuel();
   wireMonth();
+  wireCardio(showLog);
   const go = () => $('fdate').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   $('gofuel').onclick = $('gowater').onclick = go;
   dayEl.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const v = +b.dataset.wk; wk = v === 0 ? 0 : Math.min(0, wk + v); showLog(); });
