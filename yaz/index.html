@@ -16,7 +16,7 @@
 <style>
 /* VOICE: encouraging coach's card — short, plain, confident.
    IDEA: a gym program card she carries between machines.
-   PICTURE: each move demonstrated by a looping figure; the working muscle glows blue.
+   PICTURE: each move demonstrated by a looping figure; the working muscle glows orange.
    COLOUR and TYPE: white / deep brown ink, tan bands, green accent; Barlow Condensed + Barlow.
    LAYOUT: title, day tabs, then one column of exercise cards, animation first. */
 :root{color-scheme:light;
@@ -81,7 +81,7 @@ details p,details li{color:var(--mut)}
 .hist{list-style:none;padding:0;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
 .hist li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);margin:0}
 .legend{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:-6px 0 16px}
-.dot{width:12px;height:12px;border-radius:50%;background:#33a8e6}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc)}
 .btn{min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:600 16px Figtree,sans-serif;cursor:pointer;color:var(--ink)}
 .btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.del{color:var(--acc)}
@@ -211,8 +211,7 @@ details:not(.prog){border-radius:18px;padding:12px 16px;margin-bottom:10px}
 .mob .stage{background:#e9d8e4}.mob:nth-of-type(3n+1) .stage{background:#dbe7c6}.mob:nth-of-type(3n) .stage{background:#f6e0a6}
 /* little movers: decoration */
 .movers{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin:6px 0 16px;pointer-events:none}
-.fig{position:relative}.fig .fig-body,.fig .fig-fg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.deco{object-fit:contain;min-width:0;height:82px;flex:1;--acc:var(--fig)}
+.deco{height:82px;flex:1;--acc:var(--fig)}
 .deco .limb{stroke-width:17}.deco .torso{stroke-width:25}.deco .foot{stroke-width:13}.deco .head{stroke:var(--fig);stroke-width:12}.deco .hlc{display:none}.deco .far .hl,.deco .far .limb,.deco .far .foot{stroke:var(--fig)}
 h1{position:relative}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -251,7 +250,7 @@ i.f{background:var(--forest)}
 </div></header>
 <nav class="tabs" aria-label="Days"><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
-  <div class="legend" id="legend"><span class="dot"></span>Blue = the muscle that should be doing the work</div>
+  <div class="legend" id="legend"><span class="dot"></span>Orange = the muscle that should be doing the work</div>
   <section id="day"></section>
   <div class="movers" data-m="deepSquat,cobra,legSwing" aria-hidden="true"></div>
   <div id="extras">
@@ -278,7 +277,6 @@ i.f{background:var(--forest)}
 <div id="rest" role="timer" hidden><div class="wrap"><span id="clock">0:00</span><span id="rlab">Rest</span><button type="button" id="r30">+30 s</button><button type="button" id="rskip">Skip</button><div id="rbar"><i id="rfill"></i></div></div></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg" aria-labelledby="dlh"></dialog>
-<script src="athlete.js"></script>
 <script>
 {
 // Stick-figure animation engine + exercise data
@@ -401,7 +399,7 @@ function hasHL(ex, key, side) {
   return h.includes(key) || h.includes(side + '.' + key);
 }
 
-function render(ex, time, split) {
+function render(ex, time) {
   const { k } = phaseAt(ex, time);
   const p = lerpPose(ex.A, ex.B, k);
   const J = joints(ex, p);
@@ -454,7 +452,6 @@ function render(ex, time, split) {
     body += arm('n');
   }
   const floor = ex.noFloor ? '' : '<line class="floor" x1="0" y1="200" x2="300" y2="200"/>';
-  if (split) return { back: floor + back, front, J, p };
   return floor + back + body + front;
 }
 
@@ -553,10 +550,10 @@ const EX = {
     ],
   },
   lateralRaise: {
-    view: 'front', anchor: { j: 'hip', at: [150, 104] }, hl: ['delt'],
+    view: 'front', anchor: { j: 'hip', at: [150, 108] }, hl: ['delt'],
     A: { a: [168, 178], l: [176, 180] },
-    B: { a: [86, 74], l: [176, 180] },
-    props: [{ k: 'db', at: 'rHand', o: 'end', front: true }, { k: 'db', at: 'lHand', o: 'end', front: true }],
+    B: { a: [96, 100], l: [176, 180] },
+    props: [{ k: 'db', at: 'rHand', perp: 'rElbow', front: true }, { k: 'db', at: 'lHand', perp: 'lElbow', front: true }],
   },
   pushdown: {
     view: 'side', anchor: { j: 'nAnkle', at: [124, 194] }, hl: ['ua'],
@@ -866,7 +863,7 @@ function show(id) {
   dayEl.innerHTML = `<a class="wkline" href="#log"><b>This week</b>${ROT.map(k => lft.includes(k) ? `<span>${esc(dayName(k))}</span>` : `<span class="ok">✓ ${esc(dayName(k))}</span>`).join('')}${starFill(wd)}<span class="go">Log ›</span></a>
     <div class="dayhead"><div><h2>${d.tab}: ${d.name}</h2><p>${d.full} · about 55–60 min · <span id="cnt">${dn} of ${tt} sets</span></p></div><button class="ghost" id="reset">Clear sets</button></div>` +
    `<h2 class="rh">Warm-up flow</h2><p class="yn">Yoga and mobility, about 5 minutes. Move gently, then lift.</p>`
-   + YOGA[d.id].map(y => `<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 -16 300 228" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
+   + YOGA[d.id].map(y => `<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
      <div class="info"><div class="row"><h3>${esc(y.n)}</h3><div class="rx">${y.sec} s${y.side ? '<span>each side</span>' : ''}</div></div>
      <ul>${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
      <div class="sets"><button type="button" class="hold" data-sec="${y.sec}" data-n="${esc(y.n)}">Start ${y.sec} s hold</button></div></div></article>`).join('')
@@ -874,7 +871,7 @@ function show(id) {
    d.ex.map((e, i) => {
      const n = setsN(e), done = ticks(d.id, e.a), hh = hist(e.a), l = hh[hh.length - 1];
      const sets = Array.from({ length: n }, (_, s) => `<button type="button" aria-pressed="${!!done[s]}" data-a="${e.a}" data-s="${s}" aria-label="Set ${s + 1}">${setLabel(done[s], s, e)}</button>`).join('');
-     return `<article class="ex${done.filter(Boolean).length >= n ? ' done' : ''}" id="ex-${e.a}"><div class="stage" data-i="${i}" role="button" tabindex="0" aria-label="Pause or play ${esc(e.n)} animation"><svg viewBox="0 -16 300 228" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
+     return `<article class="ex${done.filter(Boolean).length >= n ? ' done' : ''}" id="ex-${e.a}"><div class="stage" data-i="${i}" role="button" tabindex="0" aria-label="Pause or play ${esc(e.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
      <div class="info"><div class="row"><h3><span class="num">${i + 1}</span>${esc(e.n)}</h3><div class="rx">${esc(e.rx)}<span>rest ${esc(e.rest)}</span></div></div>
      <ul>${e.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
      <div class="chg"><b>What changed:</b> ${esc(e.ch)}</div>
@@ -888,7 +885,7 @@ function show(id) {
   if (io) io.disconnect();
   const list = [...YOGA[d.id], ...d.ex];
   cards = [...dayEl.querySelectorAll('.stage')].map((el, i) => ({ el, svg: el.querySelector('svg'), lab: el.querySelector('.phase'), pz: el.querySelector('.paused'), ex: EX[list[i].a], ph: list[i].ph, t: 0, play: !reduce, vis: true }));
-  cards.forEach(c => { c.cv = null; draw(c); c.pz.textContent = c.play ? '' : 'Tap to play'; io && io.observe(c.el); });
+  cards.forEach(c => { draw(c); c.pz.textContent = c.play ? '' : 'Tap to play'; io && io.observe(c.el); });
   cards.forEach(c => {
     const toggle = () => { c.play = !c.play; c.pz.textContent = c.play ? '' : 'Paused · tap to play'; };
     c.el.onclick = toggle; c.el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } };
@@ -916,24 +913,8 @@ function tick(d, b) {
   }
 }
 
-let athlete = false;
-// 3D athlete between the equipment behind her and the equipment in her hands
-function paint(c) {
-  if (!athlete) { c.svg.innerHTML = render(c.ex, c.t); return; }
-  if (!c.cv) {
-    c.cv = document.createElement('canvas'); c.cv.className = 'fig-body'; c.cv.width = 900; c.cv.height = 684;
-    c.fg = c.svg.cloneNode(false); c.fg.setAttribute('class', 'fig-fg');
-    const box = document.createElement('div'); box.className = 'fig';
-    c.svg.replaceWith(box); box.append(c.svg, c.cv, c.fg);
-    c.g = c.cv.getContext('2d');
-  }
-  const r = render(c.ex, c.t, true);
-  c.svg.innerHTML = r.back; c.fg.innerHTML = r.front;
-  c.g.clearRect(0, 0, 900, 684);
-  c.g.drawImage(Athlete.draw(c.ex, r.J, r.p, { scale: 3 }), 0, 0);
-}
 function draw(c) {
-  paint(c);
+  c.svg.innerHTML = render(c.ex, c.t);
   const p = phaseAt(c.ex, c.t).ph;
   c.lab.textContent = p === 'start' || p === 'up' ? c.ph[0] : p === 'hold' ? (c.ph[2] || 'Squeeze') : c.ph[1];
 }
@@ -941,7 +922,7 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 let last = performance.now();
 function loop(now) {
   const dt = Math.min((now - last) / 1000, .1); last = now;
-  for (const c of cards) if (c.vis && (c.play || (athlete && !c.cv))) { if (c.play) c.t += dt; draw(c); }
+  for (const c of cards) if (c.play && c.vis) { c.t += dt; draw(c); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -1153,30 +1134,20 @@ const pv = g => { const p = g.closest('.prog').querySelector('.pv'); if (p) p.te
 document.addEventListener('click', ev => { const g = ev.target.closest && ev.target.closest('.pt'); if (g) pv(g); });
 document.addEventListener('keydown', ev => { const g = ev.target.closest && ev.target.closest('.pt'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pv(g); } });
 
-// Little movers: her silhouette in the palette colours
+// Little movers: the app's own pose figures, in the palette, with a hair bun.
 function movers(root) {
-  if (!athlete) return;
   const colors = ['--orange', '--berry', '--gum', '--olive', '--grape', '--forest'];
-  const css = getComputedStyle(document.documentElement);
   let n = 0;
   root.querySelectorAll('.movers').forEach(box => {
-    box.textContent = '';
-    box.dataset.m.split(',').forEach(k => {
-      const e = EX[k], tp = e.tempo, r = render(e, tp[0] + tp[1] + 0.05, true);
-      const hex = css.getPropertyValue(colors[n++ % 6]).trim().slice(1);
-      const src = Athlete.draw(e, r.J, r.p, { scale: 1, flat: [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) });
-      const full = document.createElement('canvas'); full.width = 300; full.height = 228;
-      const g = full.getContext('2d'); g.drawImage(src, 0, 0);
-      const px = g.getImageData(0, 0, 300, 228).data; let x0 = 300, x1 = 0, y0 = 228, y1 = 0;
-      for (let y = 0; y < 228; y++) for (let x = 0; x < 300; x++) if (px[(y * 300 + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      if (x1 < x0) return;
-      const out = document.createElement('canvas'); out.className = 'deco'; out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
-      out.getContext('2d').drawImage(full, -x0, -y0);
-      box.append(out);
-    });
+    box.innerHTML = box.dataset.m.split(',').map(k => {
+      const e = EX[k], tp = e.tempo;
+      const art = render({ ...e, noFloor: true, props: [] }, tp[0] + tp[1] + 0.05)
+        .replace(/<circle class="head" cx="([\d.-]+)" cy="([\d.-]+)" r="10"\/>/, (m, x, y) => `${m}<circle class="head" cx="${+x - 8}" cy="${+y - 8}" r="5"/>`);
+      return `<svg class="deco" viewBox="0 0 300 204" style="--fig:var(${colors[n++ % 6]})">${art}</svg>`;
+    }).join('');
+    box.querySelectorAll('svg').forEach(s => { const b = s.getBBox(); if (b.width) s.setAttribute('viewBox', `${b.x - 12} ${b.y - 12} ${b.width + 24} ${b.height + 24}`); });
   });
 }
-if (window.Athlete) Athlete.load().then(() => { athlete = true; movers(document); cards.forEach(draw); }).catch(err => console.warn('3D athlete unavailable', err));
 function route() {
   const h = location.hash.slice(1);
   view = DAYS.some(d => d.id === h) ? h : 'log';
