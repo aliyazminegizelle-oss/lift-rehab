@@ -104,8 +104,7 @@
     if (has('glute')) set('Hips', 1);
     for (const S of ['Left', 'Right']) {
       const s = sides[S];
-      if (has('delt', s)) set(S + 'Shoulder', 1);
-      if (has('ua', s) || has('delt', s)) set(S + 'Arm', 1);
+      if (has('ua', s) && !has('delt', s)) set(S + 'Arm', 1);
       if (has('fa', s)) set(S + 'ForeArm', 1);
       if (has('th', s)) set(S + 'UpLeg', 1);
       if (has('sh', s)) set(S + 'Leg', 1);
@@ -114,12 +113,13 @@
 
   function draw(ex, J, p, opt) {
     const s = opt.scale;
-    if (cv.width !== 300 * s) { cv.width = 300 * s; cv.height = 204 * s; }
+    if (cv.width !== 300 * s) { cv.width = 300 * s; cv.height = 228 * s; }
     skeleton(ex, J, p, opt.flat ? [] : ex.hl || []);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(U.bones, false, mats);
     gl.uniform1fv(U.hi, hi);
+    gl.uniform1f(U.don, !opt.flat && (ex.hl || []).includes('delt') ? 1 : 0);
     gl.uniform4fv(U.flat, opt.flat ? [...opt.flat, 1] : [0, 0, 0, 0]);
     gl.drawElements(gl.TRIANGLES, M.ni, gl.UNSIGNED_SHORT, 0);
     return cv;
@@ -128,7 +128,7 @@
   function setup(buf, img) {
     const n = new DataView(buf).getUint32(0, true);
     M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
-    cv = document.createElement('canvas'); cv.width = 600; cv.height = 408;
+    cv = document.createElement('canvas'); cv.width = 600; cv.height = 456;
     gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: true });
     if (!gl) throw new Error('no webgl');
     cv.addEventListener('webglcontextlost', e => e.preventDefault());
@@ -137,11 +137,12 @@
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec3 pos,nor; attribute vec2 uv; attribute vec4 ji,jw;
-      uniform mat4 bones[${J}]; uniform float hi[${J}]; varying vec2 t; varying vec3 n; varying float h;
+      uniform mat4 bones[${J}]; uniform float hi[${J}]; uniform vec3 dl,dr; uniform float don; varying vec2 t; varying vec3 n; varying float h;
       void main(){ mat4 m=jw.x*bones[int(ji.x)]+jw.y*bones[int(ji.y)]+jw.z*bones[int(ji.z)]+jw.w*bones[int(ji.w)];
         vec4 q=m*vec4(pos,1.); n=mat3(m)*nor; t=uv;
         h=jw.x*hi[int(ji.x)]+jw.y*hi[int(ji.y)]+jw.z*hi[int(ji.z)]+jw.w*hi[int(ji.w)];
-        gl_Position=vec4(q.x/150.-1., 1.+q.y/102., -q.z/400., 1.); }`));
+        h=max(h, don*(1.-smoothstep(.065,.125,min(distance(pos,dl),distance(pos,dr)))));
+        gl_Position=vec4(q.x/150.-1., 1.+(q.y-16.)/114., -q.z/400., 1.); }`));
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D tex; uniform vec4 flat_;
       varying vec2 t; varying vec3 n; varying float h;
       void main(){ if(flat_.a>0.){ gl_FragColor=flat_; return; }
@@ -169,8 +170,9 @@
     gl.generateMipmap(gl.TEXTURE_2D);
     const af = gl.getExtension('EXT_texture_filter_anisotropic');
     if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    U = { bones: gl.getUniformLocation(pr, 'bones[0]'), hi: gl.getUniformLocation(pr, 'hi[0]'), flat: gl.getUniformLocation(pr, 'flat_') };
+    U = { don: gl.getUniformLocation(pr, 'don'), bones: gl.getUniformLocation(pr, 'bones[0]'), hi: gl.getUniformLocation(pr, 'hi[0]'), flat: gl.getUniformLocation(pr, 'flat_') };
     mats = new Float32Array(J * 16); hi = new Float32Array(J);
+    for (const [n, side, x] of [['dl', 'Left', 0.025], ['dr', 'Right', -0.025]]) { const q = M.bind[side + 'Arm']; gl.uniform3f(gl.getUniformLocation(pr, n), q[0] + x, q[1] - 0.01, q[2]); }
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
   }
 

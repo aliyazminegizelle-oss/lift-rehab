@@ -553,10 +553,10 @@ const EX = {
     ],
   },
   lateralRaise: {
-    view: 'front', anchor: { j: 'hip', at: [150, 108] }, hl: ['delt'],
+    view: 'front', anchor: { j: 'hip', at: [150, 104] }, hl: ['delt'],
     A: { a: [168, 178], l: [176, 180] },
-    B: { a: [96, 100], l: [176, 180] },
-    props: [{ k: 'db', at: 'rHand', perp: 'rElbow', front: true }, { k: 'db', at: 'lHand', perp: 'lElbow', front: true }],
+    B: { a: [86, 74], l: [176, 180] },
+    props: [{ k: 'db', at: 'rHand', o: 'end', front: true }, { k: 'db', at: 'lHand', o: 'end', front: true }],
   },
   pushdown: {
     view: 'side', anchor: { j: 'nAnkle', at: [124, 194] }, hl: ['ua'],
@@ -866,7 +866,7 @@ function show(id) {
   dayEl.innerHTML = `<a class="wkline" href="#log"><b>This week</b>${ROT.map(k => lft.includes(k) ? `<span>${esc(dayName(k))}</span>` : `<span class="ok">✓ ${esc(dayName(k))}</span>`).join('')}${starFill(wd)}<span class="go">Log ›</span></a>
     <div class="dayhead"><div><h2>${d.tab}: ${d.name}</h2><p>${d.full} · about 55–60 min · <span id="cnt">${dn} of ${tt} sets</span></p></div><button class="ghost" id="reset">Clear sets</button></div>` +
    `<h2 class="rh">Warm-up flow</h2><p class="yn">Yoga and mobility, about 5 minutes. Move gently, then lift.</p>`
-   + YOGA[d.id].map(y => `<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
+   + YOGA[d.id].map(y => `<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 -16 300 228" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
      <div class="info"><div class="row"><h3>${esc(y.n)}</h3><div class="rx">${y.sec} s${y.side ? '<span>each side</span>' : ''}</div></div>
      <ul>${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
      <div class="sets"><button type="button" class="hold" data-sec="${y.sec}" data-n="${esc(y.n)}">Start ${y.sec} s hold</button></div></div></article>`).join('')
@@ -874,7 +874,7 @@ function show(id) {
    d.ex.map((e, i) => {
      const n = setsN(e), done = ticks(d.id, e.a), hh = hist(e.a), l = hh[hh.length - 1];
      const sets = Array.from({ length: n }, (_, s) => `<button type="button" aria-pressed="${!!done[s]}" data-a="${e.a}" data-s="${s}" aria-label="Set ${s + 1}">${setLabel(done[s], s, e)}</button>`).join('');
-     return `<article class="ex${done.filter(Boolean).length >= n ? ' done' : ''}" id="ex-${e.a}"><div class="stage" data-i="${i}" role="button" tabindex="0" aria-label="Pause or play ${esc(e.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
+     return `<article class="ex${done.filter(Boolean).length >= n ? ' done' : ''}" id="ex-${e.a}"><div class="stage" data-i="${i}" role="button" tabindex="0" aria-label="Pause or play ${esc(e.n)} animation"><svg viewBox="0 -16 300 228" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
      <div class="info"><div class="row"><h3><span class="num">${i + 1}</span>${esc(e.n)}</h3><div class="rx">${esc(e.rx)}<span>rest ${esc(e.rest)}</span></div></div>
      <ul>${e.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
      <div class="chg"><b>What changed:</b> ${esc(e.ch)}</div>
@@ -921,7 +921,7 @@ let athlete = false;
 function paint(c) {
   if (!athlete) { c.svg.innerHTML = render(c.ex, c.t); return; }
   if (!c.cv) {
-    c.cv = document.createElement('canvas'); c.cv.className = 'fig-body'; c.cv.width = 900; c.cv.height = 612;
+    c.cv = document.createElement('canvas'); c.cv.className = 'fig-body'; c.cv.width = 900; c.cv.height = 684;
     c.fg = c.svg.cloneNode(false); c.fg.setAttribute('class', 'fig-fg');
     const box = document.createElement('div'); box.className = 'fig';
     c.svg.replaceWith(box); box.append(c.svg, c.cv, c.fg);
@@ -929,7 +929,7 @@ function paint(c) {
   }
   const r = render(c.ex, c.t, true);
   c.svg.innerHTML = r.back; c.fg.innerHTML = r.front;
-  c.g.clearRect(0, 0, 900, 612);
+  c.g.clearRect(0, 0, 900, 684);
   c.g.drawImage(Athlete.draw(c.ex, r.J, r.p, { scale: 3 }), 0, 0);
 }
 function draw(c) {
@@ -1165,10 +1165,10 @@ function movers(root) {
       const e = EX[k], tp = e.tempo, r = render(e, tp[0] + tp[1] + 0.05, true);
       const hex = css.getPropertyValue(colors[n++ % 6]).trim().slice(1);
       const src = Athlete.draw(e, r.J, r.p, { scale: 1, flat: [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) });
-      const full = document.createElement('canvas'); full.width = 300; full.height = 204;
+      const full = document.createElement('canvas'); full.width = 300; full.height = 228;
       const g = full.getContext('2d'); g.drawImage(src, 0, 0);
-      const px = g.getImageData(0, 0, 300, 204).data; let x0 = 300, x1 = 0, y0 = 204, y1 = 0;
-      for (let y = 0; y < 204; y++) for (let x = 0; x < 300; x++) if (px[(y * 300 + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const px = g.getImageData(0, 0, 300, 228).data; let x0 = 300, x1 = 0, y0 = 228, y1 = 0;
+      for (let y = 0; y < 228; y++) for (let x = 0; x < 300; x++) if (px[(y * 300 + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       if (x1 < x0) return;
       const out = document.createElement('canvas'); out.className = 'deco'; out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
       out.getContext('2d').drawImage(full, -x0, -y0);
