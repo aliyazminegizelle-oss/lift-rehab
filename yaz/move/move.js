@@ -639,6 +639,16 @@ const EX = {
         props: [{ t: "line", a: [-34, 27, 0], b: [-10, 27, 0], w: 11, c: "iron" }, { t: "line", a: [-34, 27, 0], b: [-72, 72, 0], w: 11, c: "iron" },
           { t: "line", a: [-30, 0, 0], b: [-30, 24, 0], w: 6, c: "post" }, rail(-32), rail(32),
           { t: "line", a: [px + 24 * k, py - 24 * k, 0], b: [px - 24 * k, py + 24 * k, 0], w: 6, wide: 44, face: [-k, -k, 0], c: "iron" }] }; } },
+  cer: { name: "Cable external rotation", cat: "Shoulder", target: "Rotator cuff, back of the shoulder", tp: "rep", palms: "rot", cam: [18, 18], hl: ["cuff_a", "delt_a"], arc: ["ha"],
+    pose: p => { const t = m(-42, 52, p) * D; return { arms: [{ h: ["sh", 3 + 34 * Math.sin(t), -25, 34 * Math.cos(t)], hold: [0, 1, 0], pole: [0.15, -1, -0.2] }, {}],
+      props: [post(-62, 6, 150), { t: "line", a: [-61, 117, 6], b: "ha", w: 1.6, c: "cable" }] }; } },
+  cir: { name: "Cable internal rotation", cat: "Shoulder", target: "Subscapularis, front of the rotator cuff", tp: "rep", palms: "rot", cam: [18, 18], hl: ["pec_a"], arc: ["ha"],
+    pose: p => { const t = m(58, -46, p) * D; return { arms: [{ h: ["sh", 3 + 34 * Math.sin(t), -25, 34 * Math.cos(t)], hold: [0, 1, 0], pole: [0.15, -1, -0.2] }, {}],
+      props: [post(62, 6, 150), { t: "line", a: [61, 117, 6], b: "ha", w: 1.6, c: "cable" }] }; } },
+  sap: { name: "Straight-arm pulldown", cat: "Pull", target: "Lats", tp: "lift", palms: "down", cam: [62, 6], hl: ["lat_a", "lat_b"], arc: ["ha"],
+    pose: p => { const t = m(108, 16, p) * D; return { yaw: 90, pel: [0, 92, 0], lean: 14,
+      arms: two(s => ({ h: ["sh", s * 3, -55 * Math.cos(t), 55 * Math.sin(t)], hold: [0, 0, 1], pole: [s, 0, -0.3] })),
+      props: [{ t: "line", a: "ha", b: "hb", w: 3.4, c: "steel" }, { t: "line", a: "ha", b: [80, 208, 0], w: 1.6, c: "cable" }, { t: "line", a: "hb", b: [80, 208, 0], w: 1.6, c: "cable" }, post(84, 0, 215)] }; } },
   cc: { name: "Cable crunch", cat: "Legs", target: "Abs", tp: "crunch", palms: "in", cam: [40, 8], hl: ["abs"], arc: ["head"],
     cue: "Kneel, rope beside your head. Curl your ribs toward your hips; the hips stay still.",
     pose: p => ({ yaw: 90, pel: [-4, 45, 0], lean: m(8, 52, p), curl: m(4, 32, p),
@@ -757,7 +767,7 @@ Object.entries(EX).forEach(([id, e]) => { e.id = id; });
 // ---- Yaz's exercise names -> movements ----
 const ALIAS = { assistPull: "apu", latPulldown: "lpd", dbRow: "row", facePull: "fp", hammerCurl: "hc", bicepCurl: "bc",
   inclinePress: "ibp", shoulderPress: "dsp", cableFly: "cf", assistDip: "dip", lateralRaise: "lr", pushdown: "tpr",
-  rdl: "rdd", hipThrust: "ht", reverseLunge: "rl", legCurl: "lc", calfRaise: "cr", cableCrunch: "cc", elevatedSquat: "esq", legPress: "lp", plank: "pl", barbellRdl: "rdl",
+  rdl: "rdd", hipThrust: "ht", reverseLunge: "rl", legCurl: "lc", calfRaise: "cr", cableCrunch: "cc", lightFacePull: "fp", armPulldown: "sap", cableExtRot: "cer", cableIntRot: "cir", pushUpPlus: "pup", elevatedSquat: "esq", legPress: "lp", plank: "pl", barbellRdl: "rdl",
   armCircles: "arm", catCow: "cat", birdDog: "bird", downDog: "dog", childPose: "child", puppy: "puppy", cobra: "cobra", chestOpener: "chest",
   triceps: "tri", legSwing: "swing", gluteBridge: "bridge", deepSquat: "squat", lowLunge: "lunge", figureFour: "four", forwardFold: "fold" };
 const find = id => EX[ALIAS[id] || id];
