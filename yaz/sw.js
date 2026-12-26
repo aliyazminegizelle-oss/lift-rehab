@@ -1,5 +1,5 @@
 // Yaz's Split offline cache. Bump VERSION when the app files change.
-const VERSION = "yaz-split-19";
+const VERSION = "yaz-split-20";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "girl.jpg", "move/move.js", "move/athlete.js", "move/athlete.glb", "move/vendor/three.module.min.js", "move/vendor/GLTFLoader.js", "move/vendor/BufferGeometryUtils.js", "move/vendor/RoomEnvironment.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("yaz-split-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

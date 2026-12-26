@@ -624,6 +624,21 @@ const EX = {
       head: [0, 0, 5], props: [{ t: "line", a: { j: "pel", o: [4, 17, -52] }, b: { j: "pel", o: [4, 17, 52] }, w: 3.4, c: "steel" },
         { t: "plate", at: { j: "pel", o: [4, 17, -42] }, axis: [0, 0, 1], r: 19 }, { t: "plate", at: { j: "pel", o: [4, 17, 42] }, axis: [0, 0, 1], r: 19 },
         { t: "box", c3: [-66, 21, 0], sz: [22, 21, 40], col: "#25282e", dz: -40 }] }) },
+  esq: { name: "Heel-elevated goblet squat", cat: "Legs", target: "Quads and glutes", tp: "hinge", palms: "in", cam: [48, 10], hl: ["th_a", "th_b", "glute"], arc: ["pel"],
+    pose: p => ({ yaw: 90, pel: [m(0, -15, p), m(95, 48, p), 0], lean: m(2, 24, p),
+      arms: two(s => ({ h: ["ch", s * 5, -10, 15], hold: [0, 1, 0], pole: [s * 0.4, -1, 0] })),
+      legs: two(s => ({ f: ["w", 0, 13, -13 * s], heel: 0.3, pole: { w: [1, 0.2, -0.3 * s] } })),
+      props: [{ t: "db", at: { j: "ch", o: [15, -9, 0] }, axis: [0, 1, 0] },
+        { t: "plate", at: [-7, 3, -13], axis: [0, 1, 0], r: 11 }, { t: "plate", at: [-7, 3, 13], axis: [0, 1, 0], r: 11 }] }) },
+  lp: { name: "Leg press", cat: "Legs", target: "Quads and glutes", tp: "press", cam: [30, 8], hl: ["th_a", "th_b", "glute"], arc: ["fa"],
+    pose: p => { const d = m(50, 77, p), k = 0.7071, fx = -22 + d * k, fy = 36 + d * k, px = fx + 14 * k, py = fy + 14 * k;
+      const rail = z => ({ t: "line", a: [-10, 12, z], b: [62, 120, z], w: 4, c: "post" });
+      return { yaw: 90, pel: [-22, 36, 0], lean: -42, head: [0, 0, 8],
+        arms: two(s => ({ h: ["pw", 2, -2, -23 * s], hold: [1, 0, 0], pole: { w: [-1, 0.4, -0.5 * s] } })),
+        legs: two(s => ({ f: ["w", fx, fy, -12 * s], pole: { w: [-0.6, 1, 0] }, toe: [-k, k, 0] })),
+        props: [{ t: "line", a: [-34, 27, 0], b: [-10, 27, 0], w: 11, c: "iron" }, { t: "line", a: [-34, 27, 0], b: [-72, 72, 0], w: 11, c: "iron" },
+          { t: "line", a: [-30, 0, 0], b: [-30, 24, 0], w: 6, c: "post" }, rail(-32), rail(32),
+          { t: "line", a: [px + 24 * k, py - 24 * k, 0], b: [px - 24 * k, py + 24 * k, 0], w: 6, wide: 44, face: [-k, -k, 0], c: "iron" }] }; } },
   cc: { name: "Cable crunch", cat: "Legs", target: "Abs", tp: "crunch", palms: "in", cam: [40, 8], hl: ["abs"], arc: ["head"],
     cue: "Kneel, rope beside your head. Curl your ribs toward your hips; the hips stay still.",
     pose: p => ({ yaw: 90, pel: [-4, 45, 0], lean: m(8, 52, p), curl: m(4, 32, p),
@@ -742,7 +757,7 @@ Object.entries(EX).forEach(([id, e]) => { e.id = id; });
 // ---- Yaz's exercise names -> movements ----
 const ALIAS = { assistPull: "apu", latPulldown: "lpd", dbRow: "row", facePull: "fp", hammerCurl: "hc", bicepCurl: "bc",
   inclinePress: "ibp", shoulderPress: "dsp", cableFly: "cf", assistDip: "dip", lateralRaise: "lr", pushdown: "tpr",
-  rdl: "rdd", hipThrust: "ht", reverseLunge: "rl", legCurl: "lc", calfRaise: "cr", cableCrunch: "cc", plank: "pl", barbellRdl: "rdl",
+  rdl: "rdd", hipThrust: "ht", reverseLunge: "rl", legCurl: "lc", calfRaise: "cr", cableCrunch: "cc", elevatedSquat: "esq", legPress: "lp", plank: "pl", barbellRdl: "rdl",
   armCircles: "arm", catCow: "cat", birdDog: "bird", downDog: "dog", childPose: "child", puppy: "puppy", cobra: "cobra", chestOpener: "chest",
   triceps: "tri", legSwing: "swing", gluteBridge: "bridge", deepSquat: "squat", lowLunge: "lunge", figureFour: "four", forwardFold: "fold" };
 const find = id => EX[ALIAS[id] || id];
