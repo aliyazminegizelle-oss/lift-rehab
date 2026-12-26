@@ -240,6 +240,7 @@ i.f{background:var(--forest)}
 .copt button{min-height:76px;border-radius:16px;border:3px solid var(--berry);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .copt span{font-size:26px;line-height:1}
 .copt button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+.stage .a3{height:300px}
 </style>
 </head>
 <body>
@@ -250,7 +251,7 @@ i.f{background:var(--forest)}
 </div></header>
 <nav class="tabs" aria-label="Days"><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
-  <div class="legend" id="legend"><span class="dot"></span>Orange = the muscle that should be doing the work</div>
+  <div class="legend" id="legend"><span class="dot"></span>Red glow = the muscle that should be doing the work</div>
   <section id="day"></section>
   <div class="movers" data-m="deepSquat,cobra,legSwing" aria-hidden="true"></div>
   <div id="extras">
@@ -700,7 +701,7 @@ const DAYS = [
   {a:'rdl', n:'Dumbbell Romanian Deadlift', rx:'3 × 10', rest:'90 s', ph:['Push hips back','Stand tall, squeeze glutes','Feel the hamstring stretch'],
    c:['Soft knees, then push your hips back like closing a car door with your butt.','Dumbbells slide down the front of your thighs. Keep your back flat.','Stop when you feel a hamstring stretch, usually just past the knees.'],
    ch:'Dumbbells, so the hip hinge is easier to learn.'},
-  {a:'hipThrust', n:'Hip Thrust', rx:'3 × 10–12', rest:'90 s', ph:['Drive hips up','Lower with control'],
+  {a:'hipThrust', n:'Weighted Hip Thrust', rx:'3 × 10–12', rest:'90 s', ph:['Drive hips up','Lower with control'],
    c:['Upper back on the edge of the bench, feet flat, shins vertical at the top.','Tuck your chin, push through your heels and squeeze the glutes hard at the top.','Put a pad on the bar, or start with a dumbbell on your hips.'],
    ch:'Moved up from #5, and 15 reps → 10–12 so it can be loaded heavier. It\'s the main glute builder.'},
   {a:'reverseLunge', n:'Reverse Lunges', rx:'3 × 10 each leg', rest:'60–90 s', ph:['Step back and lower','Drive up through front heel','Pause at the bottom'],
@@ -884,10 +885,12 @@ function show(id) {
    + `<div class="end"><button type="button" class="btn go" id="fin">Finish and log ${esc(d.name.toLowerCase())} day</button></div>`;
   if (io) io.disconnect();
   const list = [...YOGA[d.id], ...d.ex];
-  cards = [...dayEl.querySelectorAll('.stage')].map((el, i) => ({ el, svg: el.querySelector('svg'), lab: el.querySelector('.phase'), pz: el.querySelector('.paused'), ex: EX[list[i].a], ph: list[i].ph, t: 0, play: !reduce, vis: true }));
+  dropAthletes();
+  cards = [...dayEl.querySelectorAll('.stage')].map((el, i) => ({ el, svg: el.querySelector('svg'), lab: el.querySelector('.phase'), pz: el.querySelector('.paused'), id: list[i].a, ex: EX[list[i].a], ph: list[i].ph, t: 0, play: !reduce, vis: true }));
   cards.forEach(c => { draw(c); c.pz.textContent = c.play ? '' : 'Tap to play'; io && io.observe(c.el); });
+  athletes();
   cards.forEach(c => {
-    const toggle = () => { c.play = !c.play; c.pz.textContent = c.play ? '' : 'Paused · tap to play'; };
+    const toggle = () => { c.play = !c.play; c.pz.textContent = c.play ? '' : 'Paused · tap to play'; if (c.mv) c.play ? c.mv.play() : c.mv.pause(); };
     c.el.onclick = toggle; c.el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } };
   });
   $('reset').onclick = () => { if (!totals(d.id)[0] || confirmBox('Clear all ticked sets for today?')) { st.c[d.id] = {}; delete st.t[d.id]; save(); stopRest(); show(d.id); } };
@@ -913,7 +916,21 @@ function tick(d, b) {
   }
 }
 
+// Put the 3D athlete on every card. Until she has loaded, the old figures stay.
+function athletes() {
+  if (!window.Move || !Move.three) return;
+  cards.forEach(c => {
+    if (c.mv || !(c.id in Move.ALIAS)) return;
+    const box = document.createElement('div'); box.className = 'a3';
+    c.svg.style.display = 'none'; c.svg.after(box);
+    c.mv = Move.mount(box, c.id, { labels: c.ph, playing: c.play, background: false, onPhase: t => { c.lab.textContent = t; } });
+  });
+}
+addEventListener('move-ready', athletes);
+// Let go of the old cards' athletes before the screen is redrawn
+const dropAthletes = () => cards.forEach(c => c.mv && c.mv.remove());
 function draw(c) {
+  if (c.mv) return;
   c.svg.innerHTML = render(c.ex, c.t);
   const p = phaseAt(c.ex, c.t).ph;
   c.lab.textContent = p === 'start' || p === 'up' ? c.ph[0] : p === 'hold' ? (c.ph[2] || 'Squeeze') : c.ph[1];
@@ -1153,7 +1170,7 @@ function route() {
   view = DAYS.some(d => d.id === h) ? h : 'log';
   drawTabs();
   $('legend').hidden = $('extras').hidden = view === 'log';
-  if (view === 'log') { cards = []; showLog(); wake(false); } else { show(view); wake(true); }
+  if (view === 'log') { dropAthletes(); cards = []; showLog(); wake(false); } else { show(view); wake(true); }
   movers(document);
 }
 // Lets the updater wait until she's not mid-workout or filling in the log form.
@@ -1180,5 +1197,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script type="module" src="move/move.js"></script>
 </body>
 </html>
