@@ -772,8 +772,8 @@ const YOGA = {
     { a: 'birdDog', n: 'Bird Dog', sec: 40, ph: ['Reach long', 'Return', 'Hold steady'], c: ['Opposite arm and leg, then switch.', 'Keep hips level.'] },
     { a: 'downDog', n: 'Downward Dog', sec: 30, ph: ['Lift hips high', 'Bend the knees', 'Press the floor away'], c: ['Knees can stay soft.', 'Long back matters more than heels on the floor.'] },
     { a: 'childPose', n: "Child's Pose", sec: 30, ph: ['Sit back to your heels', 'Come up slowly', 'Breathe into your back'], c: ['Knees wide or together, whatever is comfortable.', 'Walk your hands forward and let your chest sink.'] },
-    { a: 'lightFacePull', n: 'Light Cable Face Pull', reps: '12–15', ph: ['Pull to your face', 'Arms long', 'Squeeze'], c: ['Rope at face height, very light weight.', 'Elbows high, finish with hands beside your ears.'] },
-    { a: 'armPulldown', n: 'Straight-Arm Pulldown', reps: '12', ph: ['Sweep down', 'Let it rise', 'Squeeze your lats'], c: ['High cable, stand tall with a slight hip hinge.', 'Keep your arms long and pull the bar to your thighs.'] },
+    { a: 'lightFacePull', wt: '10 lb', n: 'Light Cable Face Pull', reps: '12–15', ph: ['Pull to your face', 'Arms long', 'Squeeze'], c: ['Rope at face height, very light weight.', 'Elbows high, finish with hands beside your ears.'] },
+    { a: 'armPulldown', wt: '10 lb', n: 'Straight-Arm Pulldown', reps: '12', ph: ['Sweep down', 'Let it rise', 'Squeeze your lats'], c: ['High cable, stand tall with a slight hip hinge.', 'Keep your arms long and pull the bar to your thighs.'] },
   ],
   push: [
     { a: 'armCircles', n: 'Arm Circles', sec: 30, ph: ['Circle up', 'Circle back', 'Keep going'], c: ['Start small and get bigger.', 'Half the time forward, half backward.'] },
@@ -782,9 +782,9 @@ const YOGA = {
     { a: 'cobra', n: 'Cobra', sec: 30, ph: ['Lift your chest', 'Lower down', 'Long and easy'], c: ['Hips stay on the floor, elbows can stay bent.', 'Stop before your lower back pinches.'] },
     { a: 'chestOpener', n: 'Standing Chest Opener', sec: 30, ph: ['Clasp hands behind you', 'Release', 'Lift chest, breathe'], c: ['Hold a towel if your hands don\'t meet.', 'Roll shoulders back and down. No arching hard through the low back.'] },
     { a: 'triceps', n: 'Overhead Triceps Stretch', sec: 30, side: true, ph: ['Reach down your back', 'Arm back up', 'Gentle press on the elbow'], c: ['Other hand holds the elbow. Don\'t yank it.', 'Keep ribs down and head tall.'] },
-    { a: 'cableExtRot', n: 'Cable External Rotation', reps: '12', side: true, ph: ['Rotate out', 'Return slowly', 'Pause'], c: ['Cable at elbow height, very light weight.', 'Elbow stays at your side. Only the forearm moves.'] },
-    { a: 'cableIntRot', n: 'Cable Internal Rotation', reps: '12', side: true, ph: ['Pull in', 'Return slowly', 'Pause'], c: ['Same height, turn so the cable is on your working side.', 'Bring your hand across toward your stomach, elbow tucked.'] },
-    { a: 'pushUpPlus', n: 'Push-Up Plus', reps: '8–10', ph: ['Push away', 'Sink slowly', 'Hold'], c: ['Arms stay straight. Only your shoulder blades move.', 'Drop to your knees if that is easier.'] },
+    { a: 'cableExtRot', wt: '5 lb', n: 'Cable External Rotation', reps: '12', side: true, ph: ['Rotate out', 'Return slowly', 'Pause'], c: ['Cable at elbow height, very light weight.', 'Elbow stays at your side. Only the forearm moves.'] },
+    { a: 'cableIntRot', wt: '5 lb', n: 'Cable Internal Rotation', reps: '12', side: true, ph: ['Pull in', 'Return slowly', 'Pause'], c: ['Same height, turn so the cable is on your working side.', 'Bring your hand across toward your stomach, elbow tucked.'] },
+    { a: 'pushUpPlus', wt: 'Bodyweight', n: 'Push-Up Plus', reps: '8–10', ph: ['Push away', 'Sink slowly', 'Hold'], c: ['Arms stay straight. Only your shoulder blades move.', 'Drop to your knees if that is easier.'] },
   ],
   legs: [
     { a: 'legSwing', n: 'Leg Swings', sec: 30, side: true, ph: ['Swing back', 'Swing forward', 'Smooth and easy'], c: ['Hold a rack or wall.', 'Stay tall and only swing as far as feels loose.'] },
@@ -914,7 +914,7 @@ function show(id) {
    `<h2 class="rh">Warm-up flow</h2><p class="yn">Yoga and mobility first${d.id === 'legs' ? '' : ', then light activation'}. Move gently, then lift.</p>`
    + YOGA[d.id].map((y, i, all) => `${y.reps && !(all[i - 1] || {}).reps ? '<h2 class="rh">Activation</h2><p class="yn">After your yoga. Use a very light weight. These are not logged.</p>' : ''}<article class="ex mob"><div class="stage" role="button" tabindex="0" aria-label="Pause or play ${esc(y.n)} animation"><svg viewBox="0 0 300 204" aria-hidden="true"></svg><span class="phase"></span><span class="paused"></span></div>
      <div class="info"><div class="row"><h3>${esc(y.n)}</h3><div class="rx">${y.reps ? `1 × ${y.reps}` : `${y.sec} s`}${y.side ? '<span>each side</span>' : ''}</div></div>
-     <ul>${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+     <ul>${y.wt ? `<li><b>Start with: ${y.wt}</b>${y.wt === 'Bodyweight' ? '' : ' (or the lightest plate if that feels hard)'}</li>` : ''}${y.c.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
      ${y.reps ? '' : `<div class="sets"><button type="button" class="hold" data-sec="${y.sec}" data-n="${esc(y.n)}">Start ${y.sec} s hold</button></div>`}</div></article>`).join('')
    + `<h2 class="rh">Lifts</h2>` +
    d.ex.map((e, i) => {
