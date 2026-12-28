@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Figtree:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: encouraging coach's card — short, plain, confident.
    IDEA: a gym program card she carries between machines.
@@ -242,6 +242,15 @@ i.f{background:var(--forest)}
 .copt button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
 .stage .a3{height:300px}
 .recap{width:100%;height:auto;border-radius:12px;display:block}.rbtn{margin-top:8px}.dla{flex-wrap:wrap}#rshare{flex:1 0 100%;order:-1}
+.env{position:relative;display:block;width:100%;aspect-ratio:3/2;border:0;padding:0;cursor:pointer;background:#e9d9b8;border-radius:10px;overflow:hidden;font:700 18px "Courier Prime","Courier New",monospace;color:#2a2320;box-shadow:0 8px 20px #0003;transition:opacity .35s .4s,transform .35s .4s}
+.env .flap{position:absolute;inset:0 0 40% 0;background:#dcc89e;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .45s}
+.env .seal{position:absolute;left:50%;top:60%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#6d1f42;color:#ffc93c;font-size:34px;line-height:64px;transition:opacity .2s}
+.env .to{position:absolute;left:0;right:0;bottom:36px}.env .hint{position:absolute;left:0;right:0;bottom:12px;font-size:13px;opacity:.7}
+.env.open{opacity:0;transform:translateY(30px)}.env.open .flap{transform:scaleY(-.6)}.env.open .seal{opacity:0}
+.letter .recap:not([hidden]){animation:unfold .9s ease both}
+@keyframes unfold{from{clip-path:inset(100% 0 0 0);transform:translateY(60px)}to{clip-path:inset(0);transform:none}}
+@media (prefers-reduced-motion:reduce){.env,.env .flap{transition:none}.letter .recap:not([hidden]){animation:none}}
+.env[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -868,67 +877,115 @@ function recapData(sun) {
   es.forEach(x => (x.ex || []).forEach(e => { if (!e.a.startsWith('assist')) e.sets.forEach(q => { const w = conv(q.w, q.u); if (w > 0 && q.r > 0) lifted += w * q.r; }); }));
   const cardioMin = {}; es.filter(x => x.cardio).forEach(x => { cardioMin[x.name] = (cardioMin[x.name] || 0) + (x.min || 0); });
   return {
+    month: parse(es.map(x => x.d).sort().pop() || sun).getMonth(),
     range: `${short(days[0])} – ${short(days[6])}, ${parse(days[6]).getFullYear()}`,
     days: ROT.map(k => { const l = lifts.filter(x => x.s === k); return { n: dayName(k), when: l.map(x => parse(x.d).toLocaleDateString(undefined, { weekday: 'short' })).join(', '), sets: l.reduce((a, x) => a + (x.done || 0), 0), moves: [...new Set(l.flatMap(x => (x.ex || []).map(e => liftName(e.a))))] }; }),
     workouts: es.length, sets: es.reduce((a, x) => a + (x.done || 0), 0), min: es.reduce((a, x) => a + (x.min || 0), 0), lifted: Math.round(lifted), bests,
     cardio: Object.entries(cardioMin).map(([n, m]) => `${n} ${m} min`), stars: stars().filter(w => w <= sun).length,
   };
 }
+// The picture is a collage typed on a sheet coming out of a typewriter; titles are spelled in letter beads
+const art = {};
+const loadArt = () => Promise.all(['typewriter.jpg', 'beads.png', 'months.png', 'girl.jpg'].map(f => art[f] || new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(art[f] = i); i.onerror = no; i.src = f; })));
+const MONTH_W = [594, 678, 430, 438, 259, 341, 345, 531, 729, 590, 686, 676];
 function recapCanvas(r) {
-  const W = 1080, c = document.createElement('canvas'), x = c.getContext('2d');
-  const head = '"League Gothic", Figtree, sans-serif', body = 'Figtree, sans-serif', ink = '#33201f';
+  const W = 1162, mid = 576, ink = '#2a2320', type = '"Courier Prime", "Courier New", Courier, monospace';
   const cols = ['#ef6f3c', '#ff7bac', '#25533f', '#52a5ce', '#6d1f42', '#afab23'];
-  const paint = () => {
-    let y = 0;
-    const text = (t, size, o = {}) => { x.font = `${o.w || 400} ${size}px ${o.f || body}`; x.fillStyle = o.c || ink; x.textAlign = o.a || 'center'; x.fillText(t, o.x ?? W / 2, o.y ?? y, o.max || W - 140); };
-    const wrap = (t, size, max) => { x.font = `400 ${size}px ${body}`; const out = ['']; t.split(' ').forEach(w => { const n = out[out.length - 1] ? `${out[out.length - 1]} ${w}` : w; if (x.measureText(n).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = n; }); return out; };
-    const box = (h, col) => { x.fillStyle = '#fffaf0'; x.strokeStyle = col; x.lineWidth = 6; x.beginPath(); x.roundRect(60, y, W - 120, h, 34); x.fill(); x.stroke(); };
-    x.fillStyle = '#f8edd6'; x.fillRect(0, 0, W, c.height);
-    // star
-    x.save(); x.translate(W / 2 - 130, 40); x.scale(2.6, 2.6);
-    const star = new Path2D('M50 5 61.8 36.8 95.7 38.2 69.1 59.2 78.2 91.8 50 73 21.8 91.8 30.9 59.2 4.3 38.2 38.2 36.8Z');
-    x.fillStyle = '#ffc93c'; x.fill(star); x.strokeStyle = '#ef6f3c'; x.lineWidth = 4; x.lineJoin = 'round'; x.stroke(star); x.restore();
-    y = 405; text('STAR EARNED!', 130, { f: head });
-    y += 56; text(`Yaz's 3-Day Split · ${r.range}`, 36, { w: 600 });
-    y += 40;
-    [[r.workouts, 'workouts'], [r.sets, 'sets'], [r.min, 'minutes'], [r.stars, r.stars === 1 ? 'star so far' : 'stars so far']].forEach(([n, l], i) => {
-      const bx = 60 + i * 244; x.fillStyle = cols[i]; x.beginPath(); x.roundRect(bx, y, 228, 170, 30); x.fill();
-      text(String(n), 96, { f: head, c: '#fff', x: bx + 114, y: y + 100, max: 200 }); text(l, 28, { w: 600, c: '#fff', x: bx + 114, y: y + 144, max: 200 });
+  const layer = document.createElement('canvas'); layer.width = W; layer.height = 3200;
+  const x = layer.getContext('2d');
+  const text = (t, size, px, py, o = {}) => { x.font = `${o.w || 700} ${size}px ${type}`; x.fillStyle = o.c || ink; x.textAlign = o.a || 'center'; x.fillText(t, px, py, o.max || 660); };
+  const wrap = (t, size, max) => { x.font = `700 ${size}px ${type}`; const out = ['']; t.split(' ').forEach(w => { const n = out[out.length - 1] ? `${out[out.length - 1]} ${w}` : w; if (x.measureText(n).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = n; }); return out; };
+  // round letter beads, strung with a little wobble
+  const beads = (t, cx, py, size) => {
+    const step = c => c === ' ' ? size * .5 : size * .98;
+    let px = cx - [...t].reduce((a, c) => a + step(c), 0) / 2;
+    [...t].forEach((c, i) => {
+      const n = c.charCodeAt(0) - 65;
+      if (n >= 0 && n < 26) { x.save(); x.translate(px + size / 2, py + size / 2 + (i % 2 ? 3 : -2)); x.rotate((i % 3 - 1) * .07); x.shadowColor = 'rgba(60,40,20,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 4; x.drawImage(art['beads.png'], n * 128, 0, 128, 128, -size / 2, -size / 2, size, size); x.restore(); }
+      px += step(c);
     });
-    y += 210;
-    r.days.forEach((d, i) => {
-      const lines = d.moves.length ? wrap(d.moves.join(' · '), 30, W - 200) : [], h = 90 + lines.length * 42;
-      box(h, cols[i]);
-      text(`✓ ${d.n}`, 58, { f: head, a: 'left', x: 100, y: y + 66, max: 500 });
-      text([d.when, d.sets ? `${d.sets} sets` : ''].filter(Boolean).join(' · '), 30, { w: 600, a: 'right', x: W - 100, y: y + 60, max: 360 });
-      lines.forEach((t, j) => text(t, 30, { a: 'left', x: 100, y: y + 110 + j * 42 }));
-      y += h + 24;
-    });
-    const wins = [];
-    if (r.lifted) wins.push(`${r.lifted.toLocaleString()} ${st.u} lifted in total`);
-    r.bests.slice(0, 4).forEach(b => wins.push(b.was != null ? `New best: ${b.n}, ${b.w} ${st.u} (was ${b.was})` : `First logged weight: ${b.n}, ${b.w} ${st.u}`));
-    if (r.cardio.length) wins.push(`Cardio: ${r.cardio.join(', ')}`);
-    wins.push('All 3 days done: pull, push and legs');
-    const wl = wins.flatMap(w => wrap(w, 34, W - 230).map((t, j) => ({ t, dot: !j })));
-    box(110 + wl.length * 50, '#6d1f42');
-    text('WHAT I ACHIEVED', 58, { f: head, y: y + 70 });
-    wl.forEach((l, j) => { if (l.dot) text('★', 30, { c: '#ef6f3c', x: 112, y: y + 130 + j * 50 }); text(l.t, 34, { w: 600, a: 'left', x: 144, y: y + 130 + j * 50 }); });
-    y += 110 + wl.length * 50 + 70;
-    return y;
   };
-  c.width = W; c.height = 3000; const h = paint(); c.height = h; paint();
+  const tape = (px, py, turn, col) => { x.save(); x.translate(px, py); x.rotate(turn); x.globalAlpha = .55; x.fillStyle = col; x.fillRect(-55, -17, 110, 34); x.restore(); };
+  // a scrap of coloured paper taped onto the letter
+  const scrap = (py, h, turn, col, draw) => {
+    x.save(); x.translate(mid, py + h / 2); x.rotate(turn);
+    x.shadowColor = 'rgba(60,40,20,.22)'; x.shadowBlur = 14; x.shadowOffsetY = 6; x.fillStyle = col; x.fillRect(-340, -h / 2, 680, h); x.shadowColor = 'transparent';
+    x.translate(-mid, -py - h / 2); draw(); x.restore();
+  };
+  const sticker = (px, py, size, col) => { x.save(); x.translate(px - size / 2, py - size / 2); x.scale(size / 100, size / 100); const p = new Path2D('M50 5 61.8 36.8 95.7 38.2 69.1 59.2 78.2 91.8 50 73 21.8 91.8 30.9 59.2 4.3 38.2 38.2 36.8Z'); x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = '#fff'; x.stroke(p); x.fillStyle = col; x.fill(p); x.restore(); };
+
+  let y = 284;
+  const mw = MONTH_W[r.month], mh = 66, k = mh / 104;
+  x.save(); x.shadowColor = 'rgba(60,40,20,.3)'; x.shadowBlur = 8; x.shadowOffsetY = 4; x.drawImage(art['months.png'], 0, r.month * 110, mw, 106, mid - mw * k / 2, y, mw * k, 106 * k); x.restore();
+  y += 100; beads('STAR EARNED', mid, y, 62);
+  sticker(262, y - 46, 74, '#ffc93c'); sticker(892, y - 40, 58, '#ff7bac');
+  y += 112; text(r.range, 30, mid, y);
+
+  // polaroid and the opening of the letter
+  y += 34;
+  x.save(); x.translate(344, y + 122); x.rotate(-.07); x.shadowColor = 'rgba(60,40,20,.3)'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.fillStyle = '#fff'; x.fillRect(-104, -122, 208, 244); x.shadowColor = 'transparent';
+  const g = art['girl.jpg'], gk = Math.min(180 / g.width, 190 / g.height); x.drawImage(g, -g.width * gk / 2, -114 + (190 - g.height * gk) / 2, g.width * gk, g.height * gk); text('that girl', 28, 0, 108); x.restore();
+  tape(344, y + 4, .08, '#ff7bac');
+  ['Dear Yaz,', '', 'you did all three', 'days this week.', 'So proud of you.', 'Here is what you', 'got done:'].forEach((t, i) => text(t, 32, 480, y + 26 + i * 36, { a: 'left', max: 440 }));
+  y += 290;
+
+  // ticket stubs
+  [[r.workouts, 'workouts'], [r.sets, 'sets'], [r.min, 'minutes'], [r.stars, r.stars === 1 ? 'star' : 'stars']].forEach(([n, l], i) => {
+    x.save(); x.translate(321 + i * 170, y + 68); x.rotate(i % 2 ? .045 : -.045); x.shadowColor = 'rgba(60,40,20,.25)'; x.shadowBlur = 10; x.shadowOffsetY = 5; x.fillStyle = cols[i]; x.beginPath(); x.roundRect(-78, -64, 156, 128, 14); x.fill(); x.shadowColor = 'transparent';
+    x.setLineDash([6, 7]); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 3; x.strokeRect(-67, -53, 134, 106);
+    text(String(n), 50, 0, 8, { c: '#fff', max: 124 }); text(l, 24, 0, 40, { c: '#fff', max: 124 }); x.restore();
+  });
+  y += 174;
+
+  const paper = ['#fde3d2', '#ffdfeb', '#dfeccd'];
+  r.days.forEach((d, i) => {
+    const lines = d.moves.length ? wrap(d.moves.join(', '), 27, 620) : ['logged'], h = 148 + lines.length * 36, top = y;
+    scrap(top, h, [-.014, .016, -.01][i], paper[i], () => {
+      beads(['PULL', 'PUSH', 'LEGS'][i], mid, top + 26, 58);
+      text([d.when, d.sets ? `${d.sets} sets` : ''].filter(Boolean).join(' · '), 26, mid, top + 116, { c: '#6d1f42' });
+      lines.forEach((t, j) => text(t, 27, mid, top + 154 + j * 36));
+    });
+    tape(i % 2 ? 870 : 282, top + 8, i % 2 ? .7 : -.7, cols[[3, 5, 1][i]]);
+    y += h + 30;
+  });
+
+  const wins = [];
+  if (r.lifted) wins.push(`${r.lifted.toLocaleString()} ${st.u} lifted in total`);
+  r.bests.slice(0, 4).forEach(b => wins.push(b.was != null ? `New best: ${b.n}, ${b.w} ${st.u} (was ${b.was})` : `First logged weight: ${b.n}, ${b.w} ${st.u}`));
+  if (r.cardio.length) wins.push(`Cardio: ${r.cardio.join(', ')}`);
+  wins.push('Pull, push and legs: all done');
+  y += 14; beads('MY WINS', mid, y, 58); y += 104;
+  wins.forEach(w => { sticker(262, y - 9, 30, '#ef6f3c'); wrap(w, 26, 620).forEach(t => { text(t, 26, 294, y, { a: 'left', max: 620 }); y += 38; }); y += 10; });
+  y += 30; text('keep going ♥', 34, 900, y, { a: 'right' }); sticker(280, y - 12, 62, '#52a5ce');
+  y += 30;
+
+  // the sheet grows as long as the letter needs
+  const extra = Math.max(0, Math.round(y - 1118)), tw = art['typewriter.jpg'], c = document.createElement('canvas');
+  c.width = W; c.height = tw.height + extra;
+  const o = c.getContext('2d');
+  o.drawImage(tw, 0, 0, W, 700, 0, 0, W, 700);
+  o.drawImage(tw, 0, 700, W, 60, 0, 700, W, 60 + extra);
+  o.drawImage(tw, 0, 760, W, tw.height - 760, 0, 760 + extra, W, tw.height - 760);
+  o.drawImage(layer, 0, 0);
   return c;
 }
 async function openRecap(sun) {
-  try { await Promise.all([document.fonts.load('100px "League Gothic"'), document.fonts.load('600 30px Figtree')]); } catch (e) {}
-  const r = recapData(sun), c = recapCanvas(r), name = `yaz-star-${sun}.png`;
+  try { await loadArt(); } catch (e) { toast('Could not load the recap. Check your connection'); return; }
+  try { await Promise.all([document.fonts.load('700 30px "Courier Prime"')]); } catch (e) {}
+  const r = recapData(sun), c = recapCanvas(r), name = `yaz-star-${sun}.jpg`;
   c.toBlob(blob => {
     if (!blob) return;
-    const url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'image/png' }), dlg = $('dlg');
+    const url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'image/jpeg' }), dlg = $('dlg');
     if (dlg.open) dlg.close();
-    dlg.innerHTML = `<div class="dl"><h2 id="dlh">★ Your star recap</h2><img class="recap" src="${url}" alt="${esc(`Star recap ${r.range}: ${r.workouts} workouts, ${r.sets} sets. Pull, push and legs done.`)}">
-      <div class="dla"><button type="button" class="btn" id="rclose">Close</button><span style="flex:1"></span><button type="button" class="btn" id="rsave">Save picture</button><button type="button" class="btn go" id="rshare" autofocus>Share</button></div></div>`;
+    dlg.innerHTML = `<div class="dl letter"><h2 id="dlh">★ You've got mail</h2>
+      <button type="button" class="env" id="renv" autofocus aria-label="Open your star letter"><span class="flap"></span><span class="seal">★</span><span class="to">For Yaz</span><span class="hint">Tap to open</span></button>
+      <img class="recap" src="${url}" hidden alt="${esc(`Star letter for ${r.range}: ${r.workouts} workouts, ${r.sets} sets. Pull, push and legs done.`)}">
+      <div class="dla"><button type="button" class="btn" id="rclose">Close</button><span style="flex:1"></span><button type="button" class="btn" id="rsave" hidden>Save picture</button><button type="button" class="btn go" id="rshare" hidden>Share</button></div></div>`;
     const saveIt = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    $('renv').onclick = () => {
+      $('renv').classList.add('open');
+      setTimeout(() => { if (!$('renv')) return; $('renv').hidden = true; dlg.querySelector('.recap').hidden = false; $('rsave').hidden = $('rshare').hidden = false; dlg.scrollTop = 0; }, reduce ? 0 : 750);
+    };
     $('rclose').onclick = () => dlg.close();
     $('rsave').onclick = saveIt;
     $('rshare').onclick = () => {
@@ -936,7 +993,7 @@ async function openRecap(sun) {
       else { saveIt(); toast('Picture saved. Share it from your photos or files'); }
     };
     dlg.showModal(); dlg.scrollTop = 0;
-  }, 'image/png');
+  }, 'image/jpeg', .92);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-recap]'); if (b) openRecap(b.dataset.recap); });
 
