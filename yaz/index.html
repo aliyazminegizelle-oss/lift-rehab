@@ -241,6 +241,7 @@ i.f{background:var(--forest)}
 .copt span{font-size:26px;line-height:1}
 .copt button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
 .stage .a3{height:300px}
+.recap{width:100%;height:auto;border-radius:12px;display:block}.rbtn{margin-top:8px}.dla{flex-wrap:wrap}#rshare{flex:1 0 100%;order:-1}
 </style>
 </head>
 <body>
@@ -853,6 +854,92 @@ function wireCardio(again) {
 
 const streak = () => { const got = new Set(stars()); let n = 0, d = parse(weekDays(0)[0]); if (!got.has(iso(d))) d.setDate(d.getDate() - 7); while (got.has(iso(d))) { n++; d.setDate(d.getDate() - 7); } return n; };
 
+// ---------- Star recap: what you did the week you earned a star, as a shareable picture ----------
+const liftName = a => (exOf(a) || { n: a }).n;
+function recapData(sun) {
+  const s = parse(sun), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(s); d.setDate(s.getDate() + i); return iso(d); });
+  const es = st.h.filter(x => days.includes(x.d)), lifts = es.filter(x => ROT.includes(x.s));
+  // Heaviest weight used per lift; a "best" beats every earlier week (assisted lifts are left out)
+  const top = list => { const m = {}; list.forEach(x => (x.ex || []).forEach(e => { if (e.a.startsWith('assist')) return; e.sets.forEach(q => { const w = conv(q.w, q.u); if (w > 0 && !(m[e.a] >= w)) m[e.a] = w; }); })); return m; };
+  const now = top(es), before = top(st.h.filter(x => x.d < sun));
+  const bests = Object.keys(now).filter(a => !(before[a] >= now[a])).map(a => ({ n: liftName(a), w: now[a], was: before[a] }))
+    .sort((p, q) => (q.was != null) - (p.was != null) || q.w - p.w);
+  let lifted = 0;
+  es.forEach(x => (x.ex || []).forEach(e => { if (!e.a.startsWith('assist')) e.sets.forEach(q => { const w = conv(q.w, q.u); if (w > 0 && q.r > 0) lifted += w * q.r; }); }));
+  const cardioMin = {}; es.filter(x => x.cardio).forEach(x => { cardioMin[x.name] = (cardioMin[x.name] || 0) + (x.min || 0); });
+  return {
+    range: `${short(days[0])} – ${short(days[6])}, ${parse(days[6]).getFullYear()}`,
+    days: ROT.map(k => { const l = lifts.filter(x => x.s === k); return { n: dayName(k), when: l.map(x => parse(x.d).toLocaleDateString(undefined, { weekday: 'short' })).join(', '), sets: l.reduce((a, x) => a + (x.done || 0), 0), moves: [...new Set(l.flatMap(x => (x.ex || []).map(e => liftName(e.a))))] }; }),
+    workouts: es.length, sets: es.reduce((a, x) => a + (x.done || 0), 0), min: es.reduce((a, x) => a + (x.min || 0), 0), lifted: Math.round(lifted), bests,
+    cardio: Object.entries(cardioMin).map(([n, m]) => `${n} ${m} min`), stars: stars().filter(w => w <= sun).length,
+  };
+}
+function recapCanvas(r) {
+  const W = 1080, c = document.createElement('canvas'), x = c.getContext('2d');
+  const head = '"League Gothic", Figtree, sans-serif', body = 'Figtree, sans-serif', ink = '#33201f';
+  const cols = ['#ef6f3c', '#ff7bac', '#25533f', '#52a5ce', '#6d1f42', '#afab23'];
+  const paint = () => {
+    let y = 0;
+    const text = (t, size, o = {}) => { x.font = `${o.w || 400} ${size}px ${o.f || body}`; x.fillStyle = o.c || ink; x.textAlign = o.a || 'center'; x.fillText(t, o.x ?? W / 2, o.y ?? y, o.max || W - 140); };
+    const wrap = (t, size, max) => { x.font = `400 ${size}px ${body}`; const out = ['']; t.split(' ').forEach(w => { const n = out[out.length - 1] ? `${out[out.length - 1]} ${w}` : w; if (x.measureText(n).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = n; }); return out; };
+    const box = (h, col) => { x.fillStyle = '#fffaf0'; x.strokeStyle = col; x.lineWidth = 6; x.beginPath(); x.roundRect(60, y, W - 120, h, 34); x.fill(); x.stroke(); };
+    x.fillStyle = '#f8edd6'; x.fillRect(0, 0, W, c.height);
+    // star
+    x.save(); x.translate(W / 2 - 130, 40); x.scale(2.6, 2.6);
+    const star = new Path2D('M50 5 61.8 36.8 95.7 38.2 69.1 59.2 78.2 91.8 50 73 21.8 91.8 30.9 59.2 4.3 38.2 38.2 36.8Z');
+    x.fillStyle = '#ffc93c'; x.fill(star); x.strokeStyle = '#ef6f3c'; x.lineWidth = 4; x.lineJoin = 'round'; x.stroke(star); x.restore();
+    y = 405; text('STAR EARNED!', 130, { f: head });
+    y += 56; text(`Yaz's 3-Day Split · ${r.range}`, 36, { w: 600 });
+    y += 40;
+    [[r.workouts, 'workouts'], [r.sets, 'sets'], [r.min, 'minutes'], [r.stars, r.stars === 1 ? 'star so far' : 'stars so far']].forEach(([n, l], i) => {
+      const bx = 60 + i * 244; x.fillStyle = cols[i]; x.beginPath(); x.roundRect(bx, y, 228, 170, 30); x.fill();
+      text(String(n), 96, { f: head, c: '#fff', x: bx + 114, y: y + 100, max: 200 }); text(l, 28, { w: 600, c: '#fff', x: bx + 114, y: y + 144, max: 200 });
+    });
+    y += 210;
+    r.days.forEach((d, i) => {
+      const lines = d.moves.length ? wrap(d.moves.join(' · '), 30, W - 200) : [], h = 90 + lines.length * 42;
+      box(h, cols[i]);
+      text(`✓ ${d.n}`, 58, { f: head, a: 'left', x: 100, y: y + 66, max: 500 });
+      text([d.when, d.sets ? `${d.sets} sets` : ''].filter(Boolean).join(' · '), 30, { w: 600, a: 'right', x: W - 100, y: y + 60, max: 360 });
+      lines.forEach((t, j) => text(t, 30, { a: 'left', x: 100, y: y + 110 + j * 42 }));
+      y += h + 24;
+    });
+    const wins = [];
+    if (r.lifted) wins.push(`${r.lifted.toLocaleString()} ${st.u} lifted in total`);
+    r.bests.slice(0, 4).forEach(b => wins.push(b.was != null ? `New best: ${b.n}, ${b.w} ${st.u} (was ${b.was})` : `First logged weight: ${b.n}, ${b.w} ${st.u}`));
+    if (r.cardio.length) wins.push(`Cardio: ${r.cardio.join(', ')}`);
+    wins.push('All 3 days done: pull, push and legs');
+    const wl = wins.flatMap(w => wrap(w, 34, W - 230).map((t, j) => ({ t, dot: !j })));
+    box(110 + wl.length * 50, '#6d1f42');
+    text('WHAT I ACHIEVED', 58, { f: head, y: y + 70 });
+    wl.forEach((l, j) => { if (l.dot) text('★', 30, { c: '#ef6f3c', x: 112, y: y + 130 + j * 50 }); text(l.t, 34, { w: 600, a: 'left', x: 144, y: y + 130 + j * 50 }); });
+    y += 110 + wl.length * 50 + 70;
+    return y;
+  };
+  c.width = W; c.height = 3000; const h = paint(); c.height = h; paint();
+  return c;
+}
+async function openRecap(sun) {
+  try { await Promise.all([document.fonts.load('100px "League Gothic"'), document.fonts.load('600 30px Figtree')]); } catch (e) {}
+  const r = recapData(sun), c = recapCanvas(r), name = `yaz-star-${sun}.png`;
+  c.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'image/png' }), dlg = $('dlg');
+    if (dlg.open) dlg.close();
+    dlg.innerHTML = `<div class="dl"><h2 id="dlh">★ Your star recap</h2><img class="recap" src="${url}" alt="${esc(`Star recap ${r.range}: ${r.workouts} workouts, ${r.sets} sets. Pull, push and legs done.`)}">
+      <div class="dla"><button type="button" class="btn" id="rclose">Close</button><span style="flex:1"></span><button type="button" class="btn" id="rsave">Save picture</button><button type="button" class="btn go" id="rshare" autofocus>Share</button></div></div>`;
+    const saveIt = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    $('rclose').onclick = () => dlg.close();
+    $('rsave').onclick = saveIt;
+    $('rshare').onclick = () => {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') toast('Could not share. Try Save picture'); });
+      else { saveIt(); toast('Picture saved. Share it from your photos or files'); }
+    };
+    dlg.showModal(); dlg.scrollTop = 0;
+  }, 'image/png');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-recap]'); if (b) openRecap(b.dataset.recap); });
+
 // Units and per-set records
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
 const conv = (w, from) => w == null ? null : (from || 'lb') === st.u ? w : Math.round((st.u === 'kg' ? w * 0.45359 : w / 0.45359) * 2) / 2;
@@ -1094,10 +1181,10 @@ function showLog() {
   const tile = (id, cls, icon) => `<a class="bt ${cls}" href="#${id}"><span aria-hidden="true">${icon}</span><b>${esc(id === 'legs' ? 'Legs' : dayName(id))}</b></a>`;
   const home = `<div class="bento">${tile('pull', 'or', '↓')}${tile('push', 'lv', '↑')}${tile('legs', 'ye', '◆')}<button type="button" class="bt mi" id="gofuel"><span aria-hidden="true">✚</span><b>Food</b></button>
     <button type="button" class="bt wide bl" id="gowater"><em>${water(st.water[today()] || 0)}</em><small>water today</small></button>
-    <div class="bt wide pk starbt">${starFill(weekDays(0))}<div><em>${ROT.length - left(weekDays(0)).length} of 3</em><small>${left(weekDays(0)).length ? `days done. Finish ${left(weekDays(0)).map(dayName).join(', ')} to earn this week's star` : 'Star earned this week!'}</small></div></div>
+    <div class="bt wide pk starbt">${starFill(weekDays(0))}<div><em>${ROT.length - left(weekDays(0)).length} of 3</em><small>${left(weekDays(0)).length ? `days done. Finish ${left(weekDays(0)).map(dayName).join(', ')} to earn this week's star` : 'Star earned this week!'}</small>${left(weekDays(0)).length ? '' : `<button type="button" class="add rbtn" data-recap="${weekDays(0)[0]}">See recap &amp; share</button>`}</div></div>
     <div class="bt gy wide2"><em>${st.h.filter(x => weekDays(0).includes(x.d)).length}</em><small>workouts this week</small></div><div class="bt ye wide2"><em>${stars().length}</em><small>stars earned</small></div></div>`;
   dayEl.innerHTML = home + cardioBox() + fuel() + `<div class="wnav"><button type="button" class="ib" data-wk="-1" aria-label="Previous week">‹</button><h2>${title}</h2>${wk < 0 ? '<button type="button" class="add" data-wk="0">This week</button>' : ''}<button type="button" class="ib" data-wk="1" aria-label="Next week"${wk >= 0 ? ' disabled' : ''}>›</button><span class="rng">Sunday ${esc(short(days[0]))} to Saturday ${esc(short(days[6]))}</span></div>
-    <div class="goal${l.length ? '' : ' won'}">${starFill(days)}<span><b>${l.length ? (wk === 0 ? `${l.map(dayName).join(', ')} left for this week's star` : 'No star this week') : 'Week complete. Star earned!'}</b><small>${all} star${all === 1 ? '' : 's'} so far${sk > 1 ? ` · ${sk} weeks in a row` : ''} · do all three days between Sunday and Saturday</small></span></div>
+    <div class="goal${l.length ? '' : ' won'}">${starFill(days)}<span><b>${l.length ? (wk === 0 ? `${l.map(dayName).join(', ')} left for this week's star` : 'No star this week') : 'Week complete. Star earned!'}</b><small>${all} star${all === 1 ? '' : 's'} so far${sk > 1 ? ` · ${sk} weeks in a row` : ''} · do all three days between Sunday and Saturday</small>${l.length ? '' : `<button type="button" class="add rbtn" data-recap="${days[0]}">See recap &amp; share</button>`}</span></div>
     <div class="tiles"><div class="tile"><b>${es.length}</b><small>Workouts</small></div><div class="tile"><b>${sets}</b><small>Sets done</small></div><div class="tile"><b>${min}</b><small>Minutes</small></div></div>
     ${days.map(d => { const de = es.filter(x => x.d === d), fut = d > td;
       return `<div class="day${d === td ? ' today' : ''}"><div class="dh"><b>${esc(parse(d).toLocaleDateString(undefined, { weekday: 'long' }))}</b><small>${esc(short(d))}${d === td ? '<span class="tag">Today</span>' : ''}</small>${fut ? '' : `<button type="button" class="add" data-add="${d}" aria-label="Log a workout on ${esc(day(d))}">+ Log</button>`}</div>
@@ -1148,17 +1235,19 @@ function openLog(o) {
 function saveLog() {
   const d = $('dd').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('dd').focus(); return; }
   const base = { d, rpe: D.rpe, note: $('dt').value.trim() };
+  const week = sunOf(d), hadStar = stars().includes(week);
+  const celebrate = () => { if (!hadStar && stars().includes(week)) openRecap(week); };
   if (D.mode === 'finish') {
     const k = D.s, dd = DAYS.find(x => x.id === k), [dn, tt] = totals(k), had = !left(weekDays(0)).length;
     st.h.push(Object.assign({ id: uid(), s: k, done: dn, total: tt, min: D.min, ex: dd.ex.filter(e => doneN(k, e)).map(e => ({ a: e.a, sets: ticks(k, e.a).filter(Boolean) })) }, base));
     st.c[k] = {}; delete st.t[k]; save(); keep(); stopRest(); $('dlg').close();
     const wd = weekDays(0);
     toast(!had && wd.includes(d) && !left(wd).length ? '★ Week complete! You earned a star.' : `${dayName(k)} day logged. Well done!`);
-    wk = 0; location.hash = '#log'; return;
+    wk = 0; location.hash = '#log'; celebrate(); return;
   }
   const s = $('ds').value, mn = parseInt($('dmn').value, 10), extra = { s, name: s === 'other' ? $('dn').value.trim() : undefined, min: mn > 0 ? mn : null };
   if (D.id) Object.assign(st.h.find(x => x.id === D.id), base, extra); else { st.h.push(Object.assign({ id: uid() }, base, extra)); keep(); }
-  save(); $('dlg').close(); toast(D.id ? 'Updated' : 'Logged'); route();
+  save(); $('dlg').close(); toast(D.id ? 'Updated' : 'Logged'); route(); celebrate();
 }
 
 // Backup, restore, units, CSV
